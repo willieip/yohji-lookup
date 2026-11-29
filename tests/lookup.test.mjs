@@ -4,6 +4,7 @@ import {
   normalizeCode,
   findMatches,
   getCodeHints,
+  decodeModel,
   buildSearchLinks,
   readHistory,
   saveHistory,
@@ -246,4 +247,28 @@ test("vintage status uses sourced collection years, never observation dates", ()
   assert.equal(vintageStatus({ lastSeenAt: "2000-01-01" }, 2026).label, "Age unverified");
   assert.equal(vintageStatus({ collectionYear: 2004 }, 2026).label, "Age unverified");
   assert.equal(vintageStatus({ sourceType: "runway", collectionYear: 2027 }, 2026).label, "Age unverified");
+});
+
+test("an unlisted label decodes a scoped model without a catalog", () => {
+  const parsed = normalizeCode("ｆｄ－ｊ０５－１０２－１－０２");
+  assert.deepEqual(decodeModel(parsed), {
+    brand: "Yohji Yamamoto Femme", itemType: "Jacket", seasonCode: "D",
+    modelNumber: "05", modelCode: "J05", modelKey: "FD-J05", materialCode: "102",
+  });
+  assert.equal(findMatches([], parsed).type, "none");
+  const reference = decodeModel(normalizeCode("FD-J05-200-1"));
+  assert.equal(reference.modelKey, decodeModel(parsed).modelKey);
+  assert.notEqual(reference.materialCode, decodeModel(parsed).materialCode);
+  assert.equal(findMatches([{ code: "FD-J05-200" }], parsed).type, "none");
+});
+
+test("model numbers do not cross prefix or garment-type boundaries", () => {
+  const keys = ["FD-J05-102", "HC-J05-102", "FD-D05-102"].map(s => decodeModel(normalizeCode(s)).modelKey);
+  assert.equal(new Set(keys).size, 3);
+  assert.equal(decodeModel(normalizeCode("FDJ")), null);
+  assert.equal(decodeModel(normalizeCode("FD-J05")), null);
+  const unknown = decodeModel(normalizeCode("ZZ-Q07-999"));
+  assert.equal(unknown.modelKey, "ZZ-Q07");
+  assert.equal(unknown.brand, null);
+  assert.equal(unknown.itemType, null);
 });

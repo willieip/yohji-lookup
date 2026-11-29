@@ -9,7 +9,7 @@ This is an independent reference project. It is not affiliated with Yohji Yamamo
 ## What the lookup does
 
 1. Normalizes the complete label code, including case, common Unicode dashes, compact core codes, and any supplied suffixes.
-2. Searches the catalog for the **full base product code**. Model and material digits participate in matching.
+2. Decodes the label into a scoped model code, model number, and material code without searching a database. Separately checks the catalog for the **full base product code**, including the material digits.
 3. Shows the garment name, photograph when available, recorded product numbers, original source, and last observation date.
 4. Keeps product-code matches, exact recorded suffixes, and unconfirmed variants distinct.
 5. Offers exact-code web, image, official-store, retailer, and Japanese resale searches if more research is needed.
@@ -22,8 +22,8 @@ Three-letter inputs such as `HCC` show label clues only. The app does not infer 
 | `HA-P30-900-1-01` | Exact recorded code, if that literal product number is in the source record. |
 | `HA-P30-900-99-99` | Related base product, with the requested suffix explicitly unconfirmed. |
 | `HCC` | Possible line/category clues; no garment identification. |
-| A valid code absent from the catalog | “Not in this index” with source-search links. |
-| Catalog fails to load | “Catalog unavailable” with retry, rather than a false missing-item result. |
+| `FD-J05-102`, even without a listing | Jacket, model 05 (`FD-J05`), material code `102`; no exact garment record or verified date. |
+| Catalog fails to load | Model decoding still works; the source check shows “Catalog unavailable” with retry. |
 
 Multiple records sharing a code remain visible. Saved lookups store only normalized codes in the current browser; they are checked against the current catalog again when reopened. `?code=HA-P30-900` is a shareable lookup URL.
 

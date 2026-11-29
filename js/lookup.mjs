@@ -14,7 +14,12 @@ const BRANDS = Object.freeze({
 });
 
 const ITEM_TYPES = Object.freeze({
+  A: "Accessory",
+  D: "Dress",
   E: "Shoes",
+  H: "Headwear",
+  V: "Vest",
+  Y: "Blouson",
   J: "Jacket",
   C: "Coat",
   S: "Skirt",
@@ -134,6 +139,26 @@ export function getCodeHints(parsed) {
     brand: BRANDS[parsed.prefix[0]] || null,
     itemType: ITEM_TYPES[parsed.prefix[2]] || null,
     seasonCode: parsed.prefix[1],
+  };
+}
+
+
+/**
+ * Decode the structure without a catalog, age table, or network request.
+ * A model key is scoped to its printed prefix; season letters repeat.
+ */
+export function decodeModel(parsed) {
+  if (!parsed?.valid || parsed.kind !== 'product') return null;
+  const [lineSeason, modelCode, materialCode] = parsed.baseCode.split('-');
+  const { brand, itemType, seasonCode } = getCodeHints(parsed);
+  return {
+    brand,
+    itemType,
+    seasonCode,
+    modelNumber: modelCode.slice(1),
+    modelCode,
+    modelKey: `${lineSeason}-${modelCode}`,
+    materialCode,
   };
 }
 

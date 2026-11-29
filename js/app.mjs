@@ -1,5 +1,5 @@
 import { archiveRecords, findArchiveLeads } from './archive.mjs';
-import { normalizeCode, findMatches, getCodeHints, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus } from './lookup.mjs';
+import { normalizeCode, findMatches, getCodeHints, decodeModel, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus } from './lookup.mjs';
 import { setupCodeScanner } from './scan.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -138,14 +138,25 @@ function updateAddress(code, push = true) {
 function renderClues(parsed) {
   const hints = getCodeHints(parsed);
   const grid = element('dl', 'clue-grid');
-  for (const [label, value] of [['Possible line', hints.brand || 'Not mapped'], ['Possible item type', hints.itemType || 'Not mapped'], ['Season letter', hints.seasonCode ? `${hints.seasonCode} — year unconfirmed` : 'Not mapped']]) {
+  const model = decodeModel(parsed);
+  const fields = [
+    ...(model ? [
+      ['Model code', model.modelKey],
+      ['Model number', model.modelNumber],
+      ['Material code', model.materialCode],
+    ] : []),
+    ['Likely line', hints.brand || 'Not mapped'],
+    ['Garment type', hints.itemType || 'Not mapped'],
+    ['Season letter', hints.seasonCode ? `${hints.seasonCode} (year unconfirmed)` : 'Not mapped'],
+  ];
+  for (const [label, value] of fields) {
     const group = element('div');
     group.append(element('dt', '', label), element('dd', '', value));
     grid.append(group);
   }
   $('clue-content').replaceChildren(grid);
   $('code-clues').hidden = false;
-  $('code-clues').open = parsed.kind === 'prefix';
+  $('code-clues').open = parsed.kind === 'prefix' || state.loading || state.error;
 }
 
 function renderSearchLinks(parsed) {
@@ -167,6 +178,10 @@ function renderResult() {
   $('result-actions').replaceChildren();
   renderClues(parsed);
   renderSearchLinks(parsed);
+  const model = decodeModel(parsed);
+  const modelTitle = model
+    ? `${model.itemType ? `${model.itemType} · ` : ''}Model ${model.modelNumber}`
+    : null;
   let title, description, kicker;
 
   if (parsed.kind === 'prefix') {
@@ -174,26 +189,26 @@ function renderResult() {
     title = 'Add the rest of the code.';
     description = 'Three letters can suggest a brand line and an item type. The model and material numbers are needed to search for a garment.';
   } else if (state.loading) {
-    kicker = 'Checking the index';
-    title = 'Loading the garment records…';
-    description = 'Your code is ready. The lookup will run as soon as the catalog finishes loading.';
+    kicker = 'Decoded from the label';
+    title = modelTitle;
+    description = 'Checking separately for a garment record…';
   } else if (state.error) {
     kicker = 'Catalog unavailable';
-    title = 'The index could not be loaded.';
-    description = 'We could not check your code. Try loading the catalog again, or use the source searches below.';
+    title = modelTitle;
+    description = 'The model comes from the label. The index could not be checked for a garment record.';
     $('result-actions').append(actionButton('Retry loading the catalog', 'button-secondary', loadCatalog));
   } else {
     const result = findMatches(state.records, parsed);
     if (result.type === 'none') {
-      kicker = 'Not in this index';
-      title = `No record for ${parsed.normalized}.`;
-      description = 'No source in the shop or archive index lists this exact base code. Older pieces may appear only in resale listings or printed catalogs. Vintage status is unverified. Try the exact-code searches below.';
+      kicker = 'Decoded from the label';
+      title = modelTitle;
+      description = 'No exact garment record in the index. The label identifies the model number, but not the garment name, cut, or year. Vintage status is unverified.';
       $('code-clues').open = true;
       const leads = findArchiveLeads(parsed);
       if (leads.length) {
         const section = element('section', 'continue-search');
         section.append(element('h3', '', 'Related archive codes'));
-        section.append(element('p', 'small muted', 'These codes share the first two groups but differ in the last three digits. They do not identify or date your garment.'));
+        section.append(element('p', 'small muted', 'These codes share the model stem but have a different material code. They do not identify or date your garment.'));
         const list = element('ul', 'variant-list');
         for (const record of leads) {
           const item = element('li');

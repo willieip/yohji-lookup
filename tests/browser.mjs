@@ -63,10 +63,13 @@ try {
   await lookup(fixture.code);
   assert.equal(await page.locator('#result-kicker').textContent(), 'Product code match');
   await lookup('ZZ-Z99-999');
-  assert.equal(await page.locator('#result-kicker').textContent(), 'Not in this index');
+  assert.equal(await page.locator('#result-kicker').textContent(), 'Decoded from the label');
+  assert.equal(await page.locator('#result-title').innerText(), 'Model 99');
   assert.equal(await page.locator('#search-links a').count(), 5);
   await lookup('FD-J05-102');
-  assert.equal(await page.locator('#result-kicker').textContent(), 'Not in this index');
+  assert.equal(await page.locator('#result-kicker').textContent(), 'Decoded from the label');
+  assert.equal(await page.locator('#result-title').innerText(), 'Jacket · Model 05');
+  assert.match(await page.locator('#clue-content').innerText(), /FD-J05[\s\S]*102[\s\S]*Yohji Yamamoto Femme/);
   assert.equal(await page.locator('.result-card').count(), 0);
   assert.equal(await page.locator('#code-clues').getAttribute('open'), '');
   assert.match(await page.locator('#result-description').innerText(), /Vintage status is unverified/);
@@ -128,7 +131,9 @@ try {
   const offlinePage = await offline.newPage();
   await offlinePage.goto(`${base}/?code=${encodeURIComponent(exactCode)}`);
   await offlinePage.waitForFunction(() => document.getElementById('result-kicker').textContent === 'Catalog unavailable');
-  assert.doesNotMatch(await offlinePage.locator('#result-title').innerText(), /No record/);
+  assert.match(await offlinePage.locator('#result-title').innerText(), /Model \d{2}/);
+  assert.match(await offlinePage.locator('#result-description').innerText(), /could not be checked/);
+  assert.equal(await offlinePage.locator('#code-clues').getAttribute('open'), '');
   block = false;
   await offlinePage.getByRole('button', { name: 'Retry loading the catalog', exact: true }).click();
   await offlinePage.waitForFunction(() => document.getElementById('result-kicker').textContent === 'Exact recorded code');

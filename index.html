@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f8">
-  <meta name="description" content="Look up Yohji Yamamoto product codes, find the matching garment, and check its original source.">
+  <meta name="description" content="Decode Yohji Yamamoto label codes and check whether the exact garment is documented in a source.">
   <title>Yohji Serial Lookup</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./js/app.mjs"></script>
@@ -22,7 +22,7 @@
           <button id="scan-code" class="button-secondary" type="button">Scan label</button>
           <input id="label-photo" type="file" accept="image/*" capture="environment" hidden>
         </div>
-        <p class="small muted" id="code-help">Enter the full code to find a garment. Three letters show label clues only.</p>
+        <p class="small muted" id="code-help">Enter the full code to decode the model and check for a garment record. Three letters show partial clues.</p>
         <p class="small muted" id="scan-status" role="status"></p>
         <p class="input-error" id="code-error" role="alert" hidden></p>
       </form>
@@ -36,9 +36,9 @@
         <p class="small muted" id="result-description"></p>
         <div class="result-grid" id="result-grid"></div><div id="result-actions"></div>
         <details class="code-clues" id="code-clues" hidden>
-          <summary>Read the label <span class="muted">— unconfirmed clues</span></summary>
+          <summary>Model and label details</summary>
           <div id="clue-content"></div>
-          <p class="small muted">Season letters are reused. A letter alone cannot confirm a collection or year; check the garment against its source.</p>
+          <p class="small muted">A model code is scoped to its printed prefix, not a unique style across all years. The material number is not a fabric composition. Season letters are reused.</p>
         </details>
         <div class="continue-search" id="continue-search" hidden>
           <h3>Continue the search</h3><p class="small muted">These links search your code. They are not confirmed matches.</p>
