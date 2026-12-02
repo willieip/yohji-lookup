@@ -47,6 +47,8 @@ try {
   assert.equal(await page.locator('#result-title').innerText(), 'YT-B15');
   assert.equal(await page.locator('#season-clue').innerText(), 'Season letter T: 2007 S/S · 2000 A/W · 1994 S/S');
   assert.match(await page.locator('#season-note').innerText(), /clues only.*Resort 2021 and Resort 2025/);
+  assert.deepEqual(await page.locator('#clue-content dt').allTextContents(), ['Line · Y', 'Category · B', 'Pattern number', 'Fabric code']);
+  assert.deepEqual(await page.locator('#clue-content dd').allTextContents(), ['Y’s', 'Blouse / Shirt', '15', '208']);
   assert.equal(catalogRequests, 0, 'Season clues do not request the catalog');
   await page.locator('#code-input').fill('FD-J05-102');
   await page.locator('#code-input').press('Enter');
@@ -92,10 +94,9 @@ try {
   await lookup('FD-J05-102');
   assert.equal(await page.locator('#source-kicker').textContent(), 'No source match');
   assert.equal(await page.locator('#result-title').innerText(), 'FD-J05');
-  await page.locator('#code-clues > summary').click();
-  assert.match(await page.locator('#clue-content').innerText(), /FD-J05[\s\S]*102[\s\S]*Yohji Yamamoto Femme/);
+  assert.match(await page.locator('#clue-content').innerText(), /Yohji Yamamoto Femme[\s\S]*Jacket[\s\S]*05[\s\S]*102/);
   assert.equal(await page.locator('.result-card').count(), 0);
-  assert.equal(await page.locator('#code-clues').getAttribute('open'), '');
+  assert.equal(await page.locator('#code-clues').isVisible(), true);
   assert.match(await page.locator('#source-description').innerText(), /Vintage status is unverified/);
   assert.match(await page.locator('#result-actions').innerText(), /FD-J05-200-1.*Look 11/s);
   assert.match(await page.locator('#result-actions').innerText(), /do not identify or date/);
@@ -109,14 +110,13 @@ try {
   assert.equal(await page.locator('#code-input').inputValue(), 'FD-J05');
   assert.equal(await page.locator('#result-title').innerText(), 'FD-J05');
   assert.equal(await page.locator('#garment-sources').isVisible(), false);
-  await page.locator('#code-clues > summary').click();
-  assert.doesNotMatch(await page.locator('#clue-content').innerText(), /Material code/);
+  assert.doesNotMatch(await page.locator('#clue-content').innerText(), /Fabric code/);
   await lookup('GK-J05-102', false);
   assert.equal(await page.locator('#result-title').innerText(), 'GK-J05');
   await lookup('HCC');
   assert.equal(await page.locator('#result-kicker').textContent(), 'Label clues only');
   assert.equal(await page.locator('.result-card').count(), 0);
-  assert.equal(await page.locator('#code-clues').getAttribute('open'), '');
+  assert.equal(await page.locator('#code-clues').isVisible(), true);
   await lookup('<img src=x onerror=alert(1)>');
   assert.equal(await page.locator('#code-input').getAttribute('aria-invalid'), 'true');
   assert.equal(await page.locator('#results').isVisible(), false);

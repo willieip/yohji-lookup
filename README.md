@@ -9,7 +9,7 @@ This is an independent reference project. It is not affiliated with Yohji Yamamo
 ## What the lookup does
 
 1. Normalizes the complete label code, including case, common Unicode dashes, compact core codes, and any supplied suffixes.
-2. Shows the scoped model number first (`FD-J05-102` → `FD-J05`), with material code in the label details. You can also enter the model key alone, with or without its hyphen. No catalog is requested for this step. Open **Check garment sources** to check the complete base product code separately.
+2. Shows the scoped model number first (`FD-J05-102` → `FD-J05`), followed by the line, garment category, pattern number, fabric code, and season-letter clues. You can also enter the model key alone, with or without its hyphen. No catalog is requested for this step. Open **Check garment sources** to check the complete base product code separately.
 3. Shows the garment name, photograph when available, recorded product numbers, original source, and last observation date.
 4. Keeps product-code matches, exact recorded suffixes, and unconfirmed variants distinct.
 5. Offers exact-code web, image, official-store, retailer, and Japanese resale searches if more research is needed.

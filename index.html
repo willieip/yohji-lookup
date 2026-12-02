@@ -7,7 +7,7 @@
   <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with optional garment references.">
   <title>Yohji Serial Lookup</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./js/app.mjs?v=season-20261202"></script>
+  <script type="module" src="./js/app.mjs?v=breakdown-20261202"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lookup</a>
@@ -37,11 +37,11 @@
         <p class="small muted" id="result-description"></p>
         <p class="small" id="season-clue" hidden></p>
         <p class="small muted" id="season-note" hidden></p>
-        <details class="code-clues" id="code-clues" hidden>
-          <summary>Model and label details</summary>
+        <section class="code-clues" id="code-clues" aria-labelledby="breakdown-title" hidden>
+          <h3 id="breakdown-title" class="small">Style code breakdown</h3>
           <div id="clue-content"></div>
-          <p class="small muted">A model code is scoped to its printed prefix, not a unique style across all years. The material number is not a fabric composition. Season letters are reused.</p>
-        </details>
+          <p class="small muted" id="fabric-note">The fabric code does not identify the fiber content.</p>
+        </section>
         <details class="code-clues" id="garment-sources" hidden>
           <summary>Check garment sources</summary>
           <p class="small" id="source-kicker"></p>

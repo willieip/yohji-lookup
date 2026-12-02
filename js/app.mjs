@@ -140,15 +140,12 @@ function renderClues(parsed) {
   const hints = getCodeHints(parsed);
   const grid = element('dl', 'clue-grid');
   const model = decodeModel(parsed);
+  const [line, , category] = parsed.prefix;
   const fields = [
-    ...(model ? [
-      ['Model code', model.modelKey],
-      ['Model number', model.modelNumber],
-      ...(model.materialCode ? [['Material code', model.materialCode]] : []),
-    ] : []),
-    ['Likely line', hints.brand || 'Not mapped'],
-    ['Garment type', hints.itemType || 'Not mapped'],
-    ['Season letter', hints.seasonCode ? `${hints.seasonCode} (year unconfirmed)` : 'Not mapped'],
+    [`Line · ${line}`, hints.brand || 'Not mapped'],
+    [`Category · ${category}`, hints.itemType || 'Not mapped'],
+    ...(model ? [['Pattern number', model.modelNumber]] : []),
+    ...(model?.materialCode ? [['Fabric code', model.materialCode]] : []),
   ];
   for (const [label, value] of fields) {
     const group = element('div');
@@ -157,7 +154,7 @@ function renderClues(parsed) {
   }
   $('clue-content').replaceChildren(grid);
   $('code-clues').hidden = false;
-  $('code-clues').open = parsed.kind === 'prefix';
+  $('fabric-note').hidden = !model?.materialCode;
 }
 
 function renderSearchLinks(parsed) {
@@ -198,7 +195,7 @@ function renderResult() {
   $('result-kicker').textContent = model ? 'Model number' : 'Label clues only';
   $('result-title').textContent = model ? model.modelKey : 'Add the model digits.';
   $('result-description').textContent = model
-    ? [model.brand, model.itemType].filter(Boolean).join(' · ') || 'Decoded from the label.'
+    ? 'Decoded from the label.'
     : 'Three letters can suggest a line and garment type. Add the two model digits to get the model number.';
   $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Label clues only.';
   renderSeasonClue(parsed);
