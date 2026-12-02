@@ -42,6 +42,14 @@ try {
   await page.locator('#code-input').press('Enter');
   assert.equal(await page.locator('#result-title').innerText(), 'FD-J05');
   assert.equal(catalogRequests, 0, 'Basic lookup does not request the catalog');
+  await page.locator('#code-input').fill('YT-B15-208');
+  await page.locator('#code-input').press('Enter');
+  assert.equal(await page.locator('#result-title').innerText(), 'YT-B15');
+  assert.equal(await page.locator('#season-clue').innerText(), 'Season letter T: 2007 S/S · 2000 A/W · 1994 S/S');
+  assert.match(await page.locator('#season-note').innerText(), /clues only.*Resort 2021 and Resort 2025/);
+  assert.equal(catalogRequests, 0, 'Season clues do not request the catalog');
+  await page.locator('#code-input').fill('FD-J05-102');
+  await page.locator('#code-input').press('Enter');
   assert.equal(await page.locator('#garment-sources').getAttribute('open'), null);
   assert.equal(await page.locator('#catalog').getAttribute('open'), null);
   await page.locator('#catalog-title').click();

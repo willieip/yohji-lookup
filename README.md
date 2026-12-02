@@ -14,7 +14,7 @@ This is an independent reference project. It is not affiliated with Yohji Yamamo
 4. Keeps product-code matches, exact recorded suffixes, and unconfirmed variants distinct.
 5. Offers exact-code web, image, official-store, retailer, and Japanese resale searches if more research is needed.
 
-Three-letter inputs such as `HCC` show label clues only. The app does not infer a collection year from a reused season letter or from laundry-label heuristics.
+Three-letter inputs such as `HCC` show label clues only. The result shows the dated entries for the season letter in the Reference Chart (for example, T lists 2007 S/S, 2000 A/W, and 1994 S/S). These are dating clues, not a season assignment or proof of age; exact sources still take a separate check.
 
 | Input | Behavior |
 | --- | --- |

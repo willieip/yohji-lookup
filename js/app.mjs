@@ -1,8 +1,9 @@
 import { archiveRecords, findArchiveLeads } from './archive.mjs';
-import { normalizeCode, findMatches, getCodeHints, decodeModel, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus } from './lookup.mjs?v=model-20261202';
+import { normalizeCode, findMatches, getCodeHints, decodeModel, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus, getSeasonCandidates } from './lookup.mjs?v=season-20261202';
 import { setupCodeScanner } from './scan.mjs?v=scan-20261202';
 
 const $ = (id) => document.getElementById(id);
+const seasonChartCells = [...document.querySelectorAll('#season-reference td')].map(cell => cell.textContent);
 const PAGE_SIZE = 12;
 const number = new Intl.NumberFormat('en');
 const state = { catalog: null, records: [], loading: false, error: false, page: 1, parsed: null };
@@ -169,6 +170,25 @@ function renderSearchLinks(parsed) {
   $('continue-search').hidden = !links.length;
 }
 
+function renderSeasonClue(parsed) {
+  const { seasonCode } = getCodeHints(parsed);
+  const dates = getSeasonCandidates(seasonChartCells, seasonCode);
+  const clue = $('season-clue');
+  const note = $('season-note');
+  clue.hidden = !seasonCode;
+  note.hidden = !seasonCode;
+  if (!seasonCode) return;
+  clue.replaceChildren(element('strong', '', `Season letter ${seasonCode}: `),
+    dates.length ? dates.join(' · ') : 'not listed in the reference chart');
+  note.replaceChildren('Reference chart clues only. The letter is reused.');
+  if (parsed.prefix.startsWith('YT')) {
+    note.append(' Y’s also used YT in ',
+      externalLink('https://www.yohjiyamamoto.co.jp/collection/ys/resort-2021-ys/', '', 'Resort 2021'),
+      ' and ',
+      externalLink('https://www.yohjiyamamoto.co.jp/collection/ys/resort-2025/', '', 'Resort 2025'), '.');
+  }
+}
+
 function renderResult() {
   const parsed = state.parsed;
   if (!parsed) { $('results').hidden = true; return; }
@@ -181,6 +201,7 @@ function renderResult() {
     ? [model.brand, model.itemType].filter(Boolean).join(' · ') || 'Decoded from the label.'
     : 'Three letters can suggest a line and garment type. Add the two model digits to get the model number.';
   $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Label clues only.';
+  renderSeasonClue(parsed);
   renderClues(parsed);
   renderSearchLinks(parsed);
   $('garment-sources').open = false;

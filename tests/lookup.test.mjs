@@ -298,3 +298,14 @@ test('scanner reads printed serials and never turns loose numbers into a model',
     assert.deepEqual(readLabelCodes(invalid), []);
   }
 });
+
+test('season candidates follow the chart, retaining repeated dates and shared letters', async () => {
+  const { getSeasonCandidates } = await import('../js/lookup.mjs');
+  const { readFile } = await import('node:fs/promises');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const cells = [...html.match(/<table id="season-reference"[\s\S]+?<\/table>/)[0].matchAll(/<td>([^<]+)<\/td>/g)].map(m => m[1]);
+  assert.deepEqual(getSeasonCandidates(cells, getCodeHints(normalizeCode('YT-B15-208')).seasonCode), ['2007 S/S', '2000 A/W', '1994 S/S']);
+  assert.ok(getSeasonCandidates(cells, 'E').includes('2022 A/W'));
+  assert.deepEqual(getSeasonCandidates(cells, 'A'), []);
+  assert.deepEqual(getSeasonCandidates(cells, null), []);
+});

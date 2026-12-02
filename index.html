@@ -7,7 +7,7 @@
   <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with optional garment references.">
   <title>Yohji Serial Lookup</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./js/app.mjs?v=scan-20261202"></script>
+  <script type="module" src="./js/app.mjs?v=season-20261202"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lookup</a>
@@ -35,6 +35,8 @@
         <p class="small" id="result-kicker"></p>
         <h2 id="result-title" tabindex="-1"></h2>
         <p class="small muted" id="result-description"></p>
+        <p class="small" id="season-clue" hidden></p>
+        <p class="small muted" id="season-note" hidden></p>
         <details class="code-clues" id="code-clues" hidden>
           <summary>Model and label details</summary>
           <div id="clue-content"></div>
@@ -72,7 +74,7 @@
     M – Y's for men <br/>
 <hr style="border: none; border-top: 1px solid #eee; margin: 2em 0;"/>
 <strong>Season / Year</strong><br/><p class="small muted">Original reference chart; these dates are unverified clues, not confirmed item dates. Season letters repeat across years and lines.</p>
-<table style="width:100%; font-size: 0.95em; border-collapse: collapse;">
+<table id="season-reference" style="width:100%; font-size: 0.95em; border-collapse: collapse;">
 <tbody>
 <tr><td>S – 1992 A/W</td><td>O – 1993 S/S</td></tr>
 <tr><td>P – 1993 A/W</td><td>T – 1994 S/S</td></tr>
@@ -120,7 +122,7 @@
     K – Knit<br/>
     T – Top<br/>
     E – Shoes<br/>
-<p class="reference-note"><strong>Note:</strong> Codes such as C are reused across multiple seasons. Confirm a garment against a source listing or collection evidence. This chart does not determine the lookup result.</p>
+<p class="reference-note"><strong>Note:</strong> Codes such as C are reused across multiple seasons. Confirm a garment against a source listing or collection evidence. The lookup shows these dates as clues, not as a confirmed season or vintage status.</p>
 <hr>
 <h3 id="runway-reference-title">Runway / Collection Archives</h3>
 <p class="small">Some official shop pages connect a product code to a collection and look number. Use that documented reference to find the look in a runway gallery.</p>

@@ -319,3 +319,16 @@ export function clearHistory(storage) {
   }
   return [];
 }
+
+// The on-page chart is the source of these clues. They are not dating evidence.
+export function getSeasonCandidates(chartCells, seasonCode) {
+  if (!/^[A-Z]$/.test(seasonCode ?? "")) return [];
+  const found = new Set();
+  for (const cell of chartCells) {
+    const row = cell.trim().match(/^([A-Z](?:,\s*[A-Z])*)\s*[–—-]\s*(\d{4})\s+(S\/S|A\/W)$/);
+    if (row && row[1].split(/\s*,\s*/).includes(seasonCode)) {
+      found.add(`${row[2]} ${row[3]}`);
+    }
+  }
+  return [...found].sort((a, b) => Number(b.slice(0, 4)) - Number(a.slice(0, 4)));
+}
