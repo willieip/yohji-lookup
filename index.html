@@ -7,7 +7,7 @@
   <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with optional garment references.">
   <title>Yohji Serial Lookup</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./js/app.mjs?v=model-20261202"></script>
+  <script type="module" src="./js/app.mjs?v=scan-20261202"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lookup</a>
@@ -19,11 +19,13 @@
         <div class="lookup-field">
           <input id="code-input" name="code" type="text" placeholder="Enter serial (e.g., FD-J05-102)" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-help code-error">
           <button id="lookup-button" type="submit">Lookup</button>
-          <button id="scan-code" class="button-secondary" type="button">Scan label</button>
+          <button id="scan-code" class="button-secondary" type="button" aria-describedby="scan-help">Scan serial</button>
           <input id="label-photo" type="file" accept="image/*" capture="environment" hidden>
         </div>
         <p class="small muted" id="code-help">Enter a label code or model number. No catalog match needed.</p>
+        <p class="small muted" id="scan-help">For a scan, frame the full printed serial in good light.</p>
         <p class="small muted" id="scan-status" role="status"></p>
+        <div class="example-row" id="scan-choices"></div>
         <p class="input-error" id="code-error" role="alert" hidden></p>
       </form>
       <div class="example-row" id="examples" hidden><span class="small muted">Try:</span><div id="example-buttons"></div></div>

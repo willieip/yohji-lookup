@@ -28,6 +28,10 @@ Three-letter inputs such as `HCC` show label clues only. The app does not infer 
 
 Multiple records sharing a code remain visible. Saved lookups store only normalized codes in the current browser; they are decoded again when reopened. The catalog is checked only when you open a source panel. `?code=HA-P30-900` is a shareable lookup URL.
 
+## Scan a printed label
+
+Tap **Scan serial** and photograph the full printed code. A single detected code opens its model automatically. If several codes are read, choose one; isolated numbers are not enough to identify a model. OCR runs in the browser and does not upload the photograph. The OCR engine and language data download when first needed.
+
 ## The data source
 
 The official international shop publishes a public product feed:

@@ -140,6 +140,39 @@ try {
   await mobile.setViewportSize({ width: 320, height: 740 });
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'No narrow-screen horizontal overflow.');
 
+  const scanContext = await browser.newContext(contextOptions);
+  await scanContext.addInitScript(() => {
+    window.Tesseract = {
+      createWorker: async () => ({
+        setParameters: async () => {},
+        recognize: async (file) => ({
+          data: { text: file.name.startsWith('two')
+            ? 'FD-J05-102\nGK-J05-102' : 'YOHJI YAMAMOTO\nFD-J05-102\nSIZE 2' },
+        }),
+        terminate: async () => {},
+      }),
+    };
+  });
+  const scanPage = await scanContext.newPage();
+  const scanRequests = [];
+  scanPage.on('request', request => scanRequests.push(request.url()));
+  await scanPage.goto(base);
+  const photo = scanPage.locator('#label-photo');
+  const pixels = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jQioAAAAASUVORK5CYII=', 'base64');
+  const upload = name => photo.setInputFiles({ name, mimeType: 'image/png', buffer: pixels });
+  await upload('one.png');
+  await scanPage.getByRole('heading', { name: 'FD-J05', exact: true }).waitFor();
+  assert.equal(await scanPage.locator('#code-input').inputValue(), 'FD-J05-102');
+  assert.equal(new URL(scanPage.url()).searchParams.get('code'), 'FD-J05-102');
+  assert.equal(scanRequests.some(url => url.endsWith('/data/catalog.json')), false);
+  await upload('two.png');
+  await scanPage.locator('#scan-choices button').last().waitFor();
+  assert.equal(await scanPage.locator('#code-input').inputValue(), 'FD-J05-102');
+  await scanPage.locator('#scan-choices').getByRole('button', { name: 'GK-J05-102' }).click();
+  await scanPage.getByRole('heading', { name: 'GK-J05', exact: true }).waitFor();
+  assert.equal(new URL(scanPage.url()).searchParams.get('code'), 'GK-J05-102');
+  await scanContext.close();
+
   const corrupt = await browser.newContext(contextOptions);
   await corrupt.addInitScript(() => {
     localStorage.setItem('yohjiLookupHistory.v2', '{broken');

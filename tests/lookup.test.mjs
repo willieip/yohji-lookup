@@ -286,3 +286,15 @@ test("model-only and full serials produce the same scoped model without a catalo
   assert.equal(decodeModel(normalizeCode("GK-J05-102")).modelKey, "GK-J05");
   assert.equal(normalizeCode("FD-J05-10").valid, false);
 });
+
+test('scanner reads printed serials and never turns loose numbers into a model', async () => {
+  const { readLabelCodes } = await import('../js/scan.mjs');
+  assert.deepEqual(readLabelCodes('YOHJI YAMAMOTO\nＦＤ−Ｊ０５−１０２\nSIZE 2\n100% WOOL'), ['FD-J05-102']);
+  assert.deepEqual(readLabelCodes('品番: FD J05 102\nFD-J05-\n  102'), ['FD-J05-102']);
+  assert.deepEqual(readLabelCodes('FD-J05-102-1-02\nFD-J05'), ['FD-J05-102-1-02']);
+  assert.deepEqual(readLabelCodes('FD-J05\nFDJ05'), ['FD-J05']);
+  assert.deepEqual(readLabelCodes('FD-J05-102\nGK-J05-102'), ['FD-J05-102', 'GK-J05-102']);
+  for (const invalid of ['100% WOOL\n102\n05', 'FD-J05-10', 'FD-JO5-102', 'FD-J05-102-']) {
+    assert.deepEqual(readLabelCodes(invalid), []);
+  }
+});

@@ -1,6 +1,6 @@
 import { archiveRecords, findArchiveLeads } from './archive.mjs';
 import { normalizeCode, findMatches, getCodeHints, decodeModel, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus } from './lookup.mjs?v=model-20261202';
-import { setupCodeScanner } from './scan.mjs';
+import { setupCodeScanner } from './scan.mjs?v=scan-20261202';
 
 const $ = (id) => document.getElementById(id);
 const PAGE_SIZE = 12;
@@ -371,7 +371,7 @@ async function loadCatalog() {
   return catalogRequest;
 }
 
-setupCodeScanner({ button: $('scan-code'), photo: $('label-photo'), input: $('code-input'), status: $('scan-status') });
+setupCodeScanner({ button: $('scan-code'), photo: $('label-photo'), input: $('code-input'), status: $('scan-status'), choices: $('scan-choices'), onDetected: submitCode });
 $('lookup-form').addEventListener('submit', (event) => { event.preventDefault(); submitCode($('code-input').value); });
 $('code-input').addEventListener('input', () => { $('code-error').hidden = true; $('code-input').removeAttribute('aria-invalid'); });
 $('clear-history').addEventListener('click', () => renderHistory(clearHistory(storage)));
