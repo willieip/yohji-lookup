@@ -28,6 +28,10 @@ try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.TEST_BROWSER_PATH || undefined, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const contextOptions = { viewport: { width: 1440, height: 1050 }, reducedMotion: 'reduce', timezoneId: 'America/New_York', ignoreHTTPSErrors: process.env.TEST_IGNORE_HTTPS_ERRORS === '1' };
   const context = await browser.newContext(contextOptions);
+  // Keep the layout checks independent of retailer image availability.
+  await context.route('https://**/*', (route) => route.request().resourceType() === 'image'
+    ? route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="125"><rect width="100" height="125" fill="#ddd"/></svg>' })
+    : route.continue());
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
@@ -47,14 +51,17 @@ try {
   assert.equal(await page.locator('#code-input').inputValue(), 'FD-J05-102');
   assert.equal((await page.locator('h1').innerText()).replaceAll('\u00a0', ' '), 'Yohji Yamamoto Serial Lookup');
   assert.equal(await page.locator('#reference-title').innerText(), 'Reference Chart');
-  await page.locator('.product-image img').first().waitFor();
+  await page.locator('#catalog-grid .product-image img').first().waitFor();
   await page.waitForFunction(() => [...document.querySelectorAll('#catalog-grid img')].slice(0, 4).every((img) => img.complete), null, { timeout: 15000 });
   await page.screenshot({ path: new URL('desktop.png', artifacts).pathname, fullPage: true });
 
   async function lookup(code, checkSources = true) {
     await page.locator('#code-input').fill(code);
     await page.locator('#code-input').press('Enter');
-    if (checkSources && await page.locator('#garment-sources').isVisible()) await page.locator('#garment-sources > summary').click();
+    if (checkSources && await page.locator('#garment-sources').isVisible()) {
+      await page.locator('#garment-sources > summary').click();
+      await page.waitForFunction(() => document.getElementById('source-kicker').textContent !== '');
+    }
   }
   await lookup(exactCode.toLowerCase().replaceAll('-', '–'));
   assert.equal(await page.locator('#code-input').inputValue(), exactCode);
