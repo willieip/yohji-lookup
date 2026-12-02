@@ -31,26 +31,34 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
+  let catalogRequests = 0;
+  page.on('request', (request) => { if (request.url().endsWith('/data/catalog.json')) catalogRequests++; });
   await page.goto(base);
+  await page.locator('#code-input').fill('FD-J05-102');
+  await page.locator('#code-input').press('Enter');
+  assert.equal(await page.locator('#result-title').innerText(), 'FD-J05');
+  assert.equal(catalogRequests, 0, 'Basic lookup does not request the catalog');
+  assert.equal(await page.locator('#garment-sources').getAttribute('open'), null);
+  assert.equal(await page.locator('#catalog').getAttribute('open'), null);
+  await page.locator('#catalog-title').click();
   await page.waitForFunction(() => !document.getElementById('catalog-filter').disabled);
   assert.equal(await page.locator('.product-card').count(), 12);
   assert.match(await page.locator('#catalog-total').textContent(), /source records/);
-  assert.equal(await page.locator('#code-input').inputValue(), '');
+  assert.equal(await page.locator('#code-input').inputValue(), 'FD-J05-102');
   assert.equal((await page.locator('h1').innerText()).replaceAll('\u00a0', ' '), 'Yohji Yamamoto Serial Lookup');
   assert.equal(await page.locator('#reference-title').innerText(), 'Reference Chart');
-  assert.equal(await page.locator('#catalog').getAttribute('open'), null);
-  await page.locator('#catalog-title').click();
   await page.locator('.product-image img').first().waitFor();
   await page.waitForFunction(() => [...document.querySelectorAll('#catalog-grid img')].slice(0, 4).every((img) => img.complete), null, { timeout: 15000 });
   await page.screenshot({ path: new URL('desktop.png', artifacts).pathname, fullPage: true });
 
-  async function lookup(code) {
+  async function lookup(code, checkSources = true) {
     await page.locator('#code-input').fill(code);
     await page.locator('#code-input').press('Enter');
+    if (checkSources && await page.locator('#garment-sources').isVisible()) await page.locator('#garment-sources > summary').click();
   }
   await lookup(exactCode.toLowerCase().replaceAll('-', '–'));
   assert.equal(await page.locator('#code-input').inputValue(), exactCode);
-  assert.equal(await page.locator('#result-kicker').textContent(), 'Exact recorded code');
+  assert.equal(await page.locator('#source-kicker').textContent(), 'Exact recorded code');
   assert.match(await page.locator('.result-card').first().innerText(), new RegExp(fixture.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.equal(new URL(page.url()).searchParams.get('code'), exactCode);
   assert.equal(await page.locator('.result-source-link').first().getAttribute('href'), fixture.sourceUrl);
@@ -58,21 +66,22 @@ try {
   await page.screenshot({ path: new URL('match.png', artifacts).pathname, fullPage: true });
   await page.locator('#catalog-title').click();
   await lookup(`${fixture.code}-99-99`);
-  assert.equal(await page.locator('#result-kicker').textContent(), 'Variant unconfirmed');
+  assert.equal(await page.locator('#source-kicker').textContent(), 'Variant unconfirmed');
   assert.equal(await page.locator('.match-badge:not(.unconfirmed)').count(), 0);
   await lookup(fixture.code);
-  assert.equal(await page.locator('#result-kicker').textContent(), 'Product code match');
+  assert.equal(await page.locator('#source-kicker').textContent(), 'Product code match');
   await lookup('ZZ-Z99-999');
-  assert.equal(await page.locator('#result-kicker').textContent(), 'Decoded from the label');
-  assert.equal(await page.locator('#result-title').innerText(), 'Model 99');
+  assert.equal(await page.locator('#source-kicker').textContent(), 'No source match');
+  assert.equal(await page.locator('#result-title').innerText(), 'ZZ-Z99');
   assert.equal(await page.locator('#search-links a').count(), 5);
   await lookup('FD-J05-102');
-  assert.equal(await page.locator('#result-kicker').textContent(), 'Decoded from the label');
-  assert.equal(await page.locator('#result-title').innerText(), 'Jacket · Model 05');
+  assert.equal(await page.locator('#source-kicker').textContent(), 'No source match');
+  assert.equal(await page.locator('#result-title').innerText(), 'FD-J05');
+  await page.locator('#code-clues > summary').click();
   assert.match(await page.locator('#clue-content').innerText(), /FD-J05[\s\S]*102[\s\S]*Yohji Yamamoto Femme/);
   assert.equal(await page.locator('.result-card').count(), 0);
   assert.equal(await page.locator('#code-clues').getAttribute('open'), '');
-  assert.match(await page.locator('#result-description').innerText(), /Vintage status is unverified/);
+  assert.match(await page.locator('#source-description').innerText(), /Vintage status is unverified/);
   assert.match(await page.locator('#result-actions').innerText(), /FD-J05-200-1.*Look 11/s);
   assert.match(await page.locator('#result-actions').innerText(), /do not identify or date/);
   await lookup('FD-J05-200-1');
@@ -81,6 +90,14 @@ try {
   await lookup('FJ-J34-109');
   assert.match(await page.locator('#result-grid').innerText(), /MODESCAPE resale listing/);
   assert.match(await page.locator('#result-grid').innerText(), /Likely vintage.*seller/);
+  await lookup('fdj05', false);
+  assert.equal(await page.locator('#code-input').inputValue(), 'FD-J05');
+  assert.equal(await page.locator('#result-title').innerText(), 'FD-J05');
+  assert.equal(await page.locator('#garment-sources').isVisible(), false);
+  await page.locator('#code-clues > summary').click();
+  assert.doesNotMatch(await page.locator('#clue-content').innerText(), /Material code/);
+  await lookup('GK-J05-102', false);
+  assert.equal(await page.locator('#result-title').innerText(), 'GK-J05');
   await lookup('HCC');
   assert.equal(await page.locator('#result-kicker').textContent(), 'Label clues only');
   assert.equal(await page.locator('.result-card').count(), 0);
@@ -108,7 +125,9 @@ try {
   const mobile = await context.newPage();
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.goto(`${base}/?code=${encodeURIComponent(exactCode)}`);
-  await mobile.waitForFunction(() => document.getElementById('result-kicker').textContent === 'Exact recorded code');
+  assert.match(await mobile.locator('#result-title').innerText(), /^[A-Z]{2}-[A-Z]\d{2}$/);
+  await mobile.locator('#garment-sources > summary').click();
+  await mobile.waitForFunction(() => document.getElementById('source-kicker').textContent === 'Exact recorded code');
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'No mobile horizontal overflow.');
   await mobile.screenshot({ path: new URL('mobile.png', artifacts).pathname, fullPage: true });
   await mobile.setViewportSize({ width: 320, height: 740 });
@@ -121,7 +140,7 @@ try {
   });
   const corruptPage = await corrupt.newPage();
   await corruptPage.goto(base);
-  await corruptPage.waitForFunction(() => !document.getElementById('catalog-filter').disabled);
+  await corruptPage.locator('#history-list').waitFor();
   assert.equal(await corruptPage.locator('#history-list img').count(), 0);
   assert.equal(await corruptPage.locator('.history-button').count(), 1);
 
@@ -130,13 +149,16 @@ try {
   await offline.route('**/data/catalog.json', (route) => block ? route.abort() : route.continue());
   const offlinePage = await offline.newPage();
   await offlinePage.goto(`${base}/?code=${encodeURIComponent(exactCode)}`);
-  await offlinePage.waitForFunction(() => document.getElementById('result-kicker').textContent === 'Catalog unavailable');
-  assert.match(await offlinePage.locator('#result-title').innerText(), /Model \d{2}/);
-  assert.match(await offlinePage.locator('#result-description').innerText(), /could not be checked/);
-  assert.equal(await offlinePage.locator('#code-clues').getAttribute('open'), '');
+  const expectedModel = exactCode.split('-').slice(0, 2).join('-');
+  assert.equal(await offlinePage.locator('#result-title').innerText(), expectedModel);
+  await offlinePage.locator('#garment-sources > summary').click();
+  await offlinePage.waitForFunction(() => document.getElementById('source-kicker').textContent === 'Catalog unavailable');
+  assert.equal(await offlinePage.locator('#result-title').innerText(), expectedModel);
+  assert.match(await offlinePage.locator('#source-description').innerText(), /could not be checked/);
   block = false;
   await offlinePage.getByRole('button', { name: 'Retry loading the catalog', exact: true }).click();
-  await offlinePage.waitForFunction(() => document.getElementById('result-kicker').textContent === 'Exact recorded code');
+  await offlinePage.waitForFunction(() => document.getElementById('source-kicker').textContent === 'Exact recorded code');
+  assert.equal(await offlinePage.locator('#result-title').innerText(), expectedModel);
   assert.deepEqual(pageErrors, []);
   console.log(`Browser checks passed: ${catalog.records.length} source records; exact, base, variant, absent, partial, invalid, history, filters, pagination, mobile, and failed-load recovery.`);
 } finally {

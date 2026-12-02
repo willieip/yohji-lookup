@@ -1,6 +1,6 @@
 # Yohji Lookup
 
-Find the garment behind a Yohji Yamamoto product code. Search a real catalog of source-linked garment records, browse photographs and brand lines, and continue to retailer searches when an item is missing.
+Read the model number directly from a Yohji Yamamoto label. The optional garment catalog provides sources and photographs, but it is not required for decoding.
 
 This is an independent reference project. It is not affiliated with Yohji Yamamoto. The original two-column design, large sans-serif headings, gray background, black Lookup button, History, and Reference Chart are retained. The full Reference Chart is visible on page load and can be linked directly with `#reference-chart`. The new garment database opens in the right column.
 
@@ -9,7 +9,7 @@ This is an independent reference project. It is not affiliated with Yohji Yamamo
 ## What the lookup does
 
 1. Normalizes the complete label code, including case, common Unicode dashes, compact core codes, and any supplied suffixes.
-2. Decodes the label into a scoped model code, model number, and material code without searching a database. Separately checks the catalog for the **full base product code**, including the material digits.
+2. Shows the scoped model number first (`FD-J05-102` → `FD-J05`), with material code in the label details. You can also enter the model key alone, with or without its hyphen. No catalog is requested for this step. Open **Check garment sources** to check the complete base product code separately.
 3. Shows the garment name, photograph when available, recorded product numbers, original source, and last observation date.
 4. Keeps product-code matches, exact recorded suffixes, and unconfirmed variants distinct.
 5. Offers exact-code web, image, official-store, retailer, and Japanese resale searches if more research is needed.
@@ -23,9 +23,10 @@ Three-letter inputs such as `HCC` show label clues only. The app does not infer 
 | `HA-P30-900-99-99` | Related base product, with the requested suffix explicitly unconfirmed. |
 | `HCC` | Possible line/category clues; no garment identification. |
 | `FD-J05-102`, even without a listing | Jacket, model 05 (`FD-J05`), material code `102`; no exact garment record or verified date. |
+| `FD-J05` or `FDJ05` | Same model number, with no material or exact garment inferred. |
 | Catalog fails to load | Model decoding still works; the source check shows “Catalog unavailable” with retry. |
 
-Multiple records sharing a code remain visible. Saved lookups store only normalized codes in the current browser; they are checked against the current catalog again when reopened. `?code=HA-P30-900` is a shareable lookup URL.
+Multiple records sharing a code remain visible. Saved lookups store only normalized codes in the current browser; they are decoded again when reopened. The catalog is checked only when you open a source panel. `?code=HA-P30-900` is a shareable lookup URL.
 
 ## The data source
 

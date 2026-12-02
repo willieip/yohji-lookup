@@ -30,7 +30,7 @@ const ITEM_TYPES = Object.freeze({
 });
 
 /**
- * Normalize a complete product code without guessing omitted variant digits.
+ * Normalize a model or product code without guessing omitted digits.
  * Three-letter prefixes are accepted only as hints, never as item identities.
  */
 export function normalizeCode(value) {
@@ -62,12 +62,24 @@ export function normalizeCode(value) {
     };
   }
 
+  const modelOnly = cleaned.match(/^([A-Z]{2})-?([A-Z]\d{2})$/);
+  if (modelOnly) {
+    return {
+      valid: true,
+      kind: "model",
+      normalized: `${modelOnly[1]}-${modelOnly[2]}`,
+      baseCode: null,
+      prefix: modelOnly[1] + modelOnly[2][0],
+      suffix: [],
+    };
+  }
+
   // Core separators may be omitted, but suffix boundaries must be explicit.
   const match = cleaned.match(/^([A-Z]{2})-?([A-Z]\d{2})-?(\d{3})((?:-[A-Z0-9]{1,12}){0,4})$/);
   if (!match) {
     return {
       valid: false,
-      error: "Use a complete code such as HC-C23-100, including any color or size suffix. Three letters such as HCC show code hints only.",
+      error: "Enter a label code such as FD-J05-102 or a model code such as FD-J05. Three letters such as HCC show hints only.",
     };
   }
 
@@ -148,8 +160,8 @@ export function getCodeHints(parsed) {
  * A model key is scoped to its printed prefix; season letters repeat.
  */
 export function decodeModel(parsed) {
-  if (!parsed?.valid || parsed.kind !== 'product') return null;
-  const [lineSeason, modelCode, materialCode] = parsed.baseCode.split('-');
+  if (!parsed?.valid || !['product', 'model'].includes(parsed.kind)) return null;
+  const [lineSeason, modelCode, materialCode = null] = (parsed.baseCode ?? parsed.normalized).split('-');
   const { brand, itemType, seasonCode } = getCodeHints(parsed);
   return {
     brand,

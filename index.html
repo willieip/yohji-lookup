@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f8">
-  <meta name="description" content="Decode Yohji Yamamoto label codes and check whether the exact garment is documented in a source.">
+  <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with optional garment references.">
   <title>Yohji Serial Lookup</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./js/app.mjs"></script>
@@ -17,33 +17,39 @@
       <form id="lookup-form" novalidate>
         <label class="sr-only" for="code-input">Product code</label>
         <div class="lookup-field">
-          <input id="code-input" name="code" type="text" placeholder="Enter serial (e.g., HC-C23-100 or HCP)" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-help code-error">
+          <input id="code-input" name="code" type="text" placeholder="Enter serial (e.g., FD-J05-102)" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-help code-error">
           <button id="lookup-button" type="submit">Lookup</button>
           <button id="scan-code" class="button-secondary" type="button">Scan label</button>
           <input id="label-photo" type="file" accept="image/*" capture="environment" hidden>
         </div>
-        <p class="small muted" id="code-help">Enter the full code to decode the model and check for a garment record. Three letters show partial clues.</p>
+        <p class="small muted" id="code-help">Enter a label code or model number. No catalog match needed.</p>
         <p class="small muted" id="scan-status" role="status"></p>
         <p class="input-error" id="code-error" role="alert" hidden></p>
       </form>
-      <p class="small muted" id="hero-coverage">Loading the source catalog…</p>
       <div class="example-row" id="examples" hidden><span class="small muted">Try:</span><div id="example-buttons"></div></div>
       <p class="sr-only" id="result-status" role="status" aria-live="polite" aria-atomic="true"></p>
       <section class="result" id="results" aria-labelledby="result-title" hidden>
-        <p><strong>Product code:</strong> <span id="query-code"></span></p>
+        <p><strong>Entered code:</strong> <span id="query-code"></span></p>
         <p class="small" id="result-kicker"></p>
         <h2 id="result-title" tabindex="-1"></h2>
         <p class="small muted" id="result-description"></p>
-        <div class="result-grid" id="result-grid"></div><div id="result-actions"></div>
         <details class="code-clues" id="code-clues" hidden>
           <summary>Model and label details</summary>
           <div id="clue-content"></div>
           <p class="small muted">A model code is scoped to its printed prefix, not a unique style across all years. The material number is not a fabric composition. Season letters are reused.</p>
         </details>
-        <div class="continue-search" id="continue-search" hidden>
-          <h3>Continue the search</h3><p class="small muted">These links search your code. They are not confirmed matches.</p>
-          <div class="search-links" id="search-links"></div>
-        </div>
+        <details class="code-clues" id="garment-sources" hidden>
+          <summary>Check garment sources</summary>
+          <p class="small" id="source-kicker"></p>
+          <h3 id="source-title"></h3>
+          <p class="small muted" id="source-description" role="status"></p>
+          <div class="result-grid" id="result-grid"></div>
+          <div id="result-actions"></div>
+          <div class="continue-search" id="continue-search" hidden>
+            <h3>Continue the search</h3><p class="small muted">These links search your code. They are not confirmed matches.</p>
+            <div class="search-links" id="search-links"></div>
+          </div>
+        </details>
       </section>
       <hr>
       <div class="history-heading"><strong>History</strong><button class="text-button" id="clear-history" type="button" hidden>Clear</button></div>

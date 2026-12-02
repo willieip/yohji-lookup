@@ -74,7 +74,7 @@ test("prefixes are hints and never garment matches", () => {
 });
 
 test("malformed input cannot silently turn into a plausible garment code", () => {
-  for (const input of [null, 123, {}, "", "garment", "HC-C23", "HC-C23-100<script>", "HC-C23-100?size=2", "-HCC", "HC--C", "FW-T51-058--1", "FW-T51-058-", "A".repeat(97)]) {
+  for (const input of [null, 123, {}, "", "garment", "HC-C2", "HC-C23-100<script>", "HC-C23-100?size=2", "-HCC", "HC--C", "FW-T51-058--1", "FW-T51-058-", "A".repeat(97)]) {
     const parsed = normalizeCode(input);
     assert.equal(parsed.valid, false, String(input));
     assert.equal(typeof parsed.error, "string");
@@ -266,9 +266,23 @@ test("model numbers do not cross prefix or garment-type boundaries", () => {
   const keys = ["FD-J05-102", "HC-J05-102", "FD-D05-102"].map(s => decodeModel(normalizeCode(s)).modelKey);
   assert.equal(new Set(keys).size, 3);
   assert.equal(decodeModel(normalizeCode("FDJ")), null);
-  assert.equal(decodeModel(normalizeCode("FD-J05")), null);
   const unknown = decodeModel(normalizeCode("ZZ-Q07-999"));
   assert.equal(unknown.modelKey, "ZZ-Q07");
   assert.equal(unknown.brand, null);
   assert.equal(unknown.itemType, null);
+});
+
+test("model-only and full serials produce the same scoped model without a catalog", () => {
+  for (const input of ["FD-J05", "fdj05", "ＦＤ−Ｊ０５", "FD J05"]) {
+    const parsed = normalizeCode(input);
+    assert.equal(parsed.kind, "model");
+    assert.equal(parsed.normalized, "FD-J05");
+    assert.equal(decodeModel(parsed).modelKey, "FD-J05");
+    assert.equal(decodeModel(parsed).materialCode, null);
+    assert.deepEqual(findMatches([{ code: "FD-J05-102" }], parsed).matches, []);
+  }
+  assert.equal(decodeModel(normalizeCode("FDJ05102")).modelKey, "FD-J05");
+  assert.equal(decodeModel(normalizeCode("FD-J05-102-1-02")).modelKey, "FD-J05");
+  assert.equal(decodeModel(normalizeCode("GK-J05-102")).modelKey, "GK-J05");
+  assert.equal(normalizeCode("FD-J05-10").valid, false);
 });

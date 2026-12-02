@@ -5,7 +5,7 @@ import { setupCodeScanner } from './scan.mjs';
 const $ = (id) => document.getElementById(id);
 const PAGE_SIZE = 12;
 const number = new Intl.NumberFormat('en');
-const state = { catalog: null, records: [], loading: true, error: false, page: 1, parsed: null };
+const state = { catalog: null, records: [], loading: false, error: false, page: 1, parsed: null };
 let storage;
 try { storage = window.localStorage; } catch { storage = null; }
 
@@ -143,7 +143,7 @@ function renderClues(parsed) {
     ...(model ? [
       ['Model code', model.modelKey],
       ['Model number', model.modelNumber],
-      ['Material code', model.materialCode],
+      ...(model.materialCode ? [['Material code', model.materialCode]] : []),
     ] : []),
     ['Likely line', hints.brand || 'Not mapped'],
     ['Garment type', hints.itemType || 'Not mapped'],
@@ -156,7 +156,7 @@ function renderClues(parsed) {
   }
   $('clue-content').replaceChildren(grid);
   $('code-clues').hidden = false;
-  $('code-clues').open = parsed.kind === 'prefix' || state.loading || state.error;
+  $('code-clues').open = parsed.kind === 'prefix';
 }
 
 function renderSearchLinks(parsed) {
@@ -172,38 +172,44 @@ function renderSearchLinks(parsed) {
 function renderResult() {
   const parsed = state.parsed;
   if (!parsed) { $('results').hidden = true; return; }
+  const model = decodeModel(parsed);
   $('results').hidden = false;
   $('query-code').textContent = parsed.normalized;
-  $('result-grid').replaceChildren();
-  $('result-actions').replaceChildren();
+  $('result-kicker').textContent = model ? 'Model number' : 'Label clues only';
+  $('result-title').textContent = model ? model.modelKey : 'Add the model digits.';
+  $('result-description').textContent = model
+    ? [model.brand, model.itemType].filter(Boolean).join(' · ') || 'Decoded from the label.'
+    : 'Three letters can suggest a line and garment type. Add the two model digits to get the model number.';
+  $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Label clues only.';
   renderClues(parsed);
   renderSearchLinks(parsed);
-  const model = decodeModel(parsed);
-  const modelTitle = model
-    ? `${model.itemType ? `${model.itemType} · ` : ''}Model ${model.modelNumber}`
-    : null;
-  let title, description, kicker;
+  $('garment-sources').open = false;
+  $('garment-sources').hidden = parsed.kind !== 'product';
+  renderSourceResult();
+}
 
-  if (parsed.kind === 'prefix') {
-    kicker = 'Label clues only';
-    title = 'Add the rest of the code.';
-    description = 'Three letters can suggest a brand line and an item type. The model and material numbers are needed to search for a garment.';
-  } else if (state.loading) {
-    kicker = 'Decoded from the label';
-    title = modelTitle;
-    description = 'Checking separately for a garment record…';
-  } else if (state.error) {
+function renderSourceResult() {
+  const parsed = state.parsed;
+  $('result-grid').replaceChildren();
+  $('result-actions').replaceChildren();
+  const set = (kicker = '', title = '', description = '') => {
+    $('source-kicker').textContent = kicker;
+    $('source-title').textContent = title;
+    $('source-description').textContent = description;
+  };
+  if (parsed?.kind !== 'product' || !$('garment-sources').open) { set(); return; }
+  let title, description, kicker;
+  if (state.error) {
     kicker = 'Catalog unavailable';
-    title = modelTitle;
-    description = 'The model comes from the label. The index could not be checked for a garment record.';
+    description = 'The catalog could not be checked. Your model number is still decoded above.';
     $('result-actions').append(actionButton('Retry loading the catalog', 'button-secondary', loadCatalog));
+  } else if (!state.catalog || state.loading) {
+    description = 'Checking separately for a garment record…';
   } else {
     const result = findMatches(state.records, parsed);
     if (result.type === 'none') {
-      kicker = 'Decoded from the label';
-      title = modelTitle;
+      kicker = 'No source match';
       description = 'No exact garment record in the index. The label identifies the model number, but not the garment name, cut, or year. Vintage status is unverified.';
-      $('code-clues').open = true;
       const leads = findArchiveLeads(parsed);
       if (leads.length) {
         const section = element('section', 'continue-search');
@@ -245,10 +251,7 @@ function renderResult() {
       showMore();
     }
   }
-  $('result-kicker').textContent = kicker;
-  $('result-title').textContent = title;
-  $('result-description').textContent = description;
-  $('result-status').textContent = `${parsed.normalized}: ${kicker}. ${title}`;
+  set(kicker, title, description);
 }
 
 function submitCode(value, { updateURL = true, focus = true, save = true } = {}) {
@@ -321,21 +324,12 @@ function populateCatalogInfo() {
   const data = state.catalog;
   const count = number.format(state.records.length);
   $('catalog-total').textContent = `${count} source records`;
-  $('hero-coverage').textContent = `${count} records from the official shop and selected historical sources.`;
   $('catalog-updated').textContent = formatDate(data.updatedAt);
   $('coverage-text').textContent = `${count} indexed records. ${data.coverage?.complete ? 'Public shop feed retrieved in full on the import date.' : 'Partial snapshot of the public shop feed.'} Includes selected runway and resale records; historical coverage is not complete.`;
   const brands = [...new Set(state.records.map((record) => record.brand).filter(Boolean))].sort();
   $('brand-filter').replaceChildren(new Option('All brand lines', ''), ...brands.map((brand) => new Option(brand, brand)));
   $('catalog-filter').disabled = false;
   $('brand-filter').disabled = false;
-  const examples = [];
-  for (const prefix of ['H', 'Y', 'F']) {
-    const record = state.records.find((item) => item.code.startsWith(prefix) && /[JCPBTK]/.test(item.code[3]));
-    if (record && !examples.includes(record.code)) examples.push(record.code);
-  }
-  if (!examples.length && state.records[0]) examples.push(state.records[0].code);
-  $('example-buttons').replaceChildren(...examples.map((code) => actionButton(code, 'example-button', () => submitCode(code))));
-  $('examples').hidden = !examples.length;
 }
 
 let catalogRequest = null;
@@ -345,7 +339,7 @@ async function loadCatalog() {
   state.error = false;
   $('catalog-state').hidden = false;
   $('catalog-state').textContent = 'Loading the catalog…';
-  if (state.parsed) renderResult();
+  renderSourceResult();
   catalogRequest = Promise.resolve().then(async () => {
     let timeout;
     try {
@@ -365,14 +359,13 @@ async function loadCatalog() {
     } catch {
       state.loading = false;
       state.error = true;
-      $('hero-coverage').textContent = 'The catalog is temporarily unavailable.';
       $('catalog-total').textContent = 'Catalog unavailable';
       $('catalog-updated').textContent = 'Unavailable';
       $('catalog-state').replaceChildren(element('p', '', 'The catalog could not be loaded. Your code can still be searched at the original sources.'), actionButton('Retry loading', 'button-secondary', loadCatalog));
     } finally {
       clearTimeout(timeout);
       catalogRequest = null;
-      if (state.parsed) renderResult();
+      renderSourceResult();
     }
   });
   return catalogRequest;
@@ -395,4 +388,16 @@ window.addEventListener('popstate', () => {
 renderHistory();
 const initialCode = new URL(location.href).searchParams.get('code');
 if (initialCode) submitCode(initialCode, { updateURL: false, focus: false });
-loadCatalog();
+const exampleCodes = ['FD-J05-102', 'HC-C23-100', 'FD-J05'];
+$('example-buttons').replaceChildren(...exampleCodes.map((code) => actionButton(code, 'example-button', () => submitCode(code))));
+$('examples').hidden = false;
+
+$('garment-sources').addEventListener('toggle', () => {
+  if (!$('garment-sources').open) return;
+  renderSourceResult();
+  if (!state.catalog && !state.error) loadCatalog();
+});
+$('catalog').addEventListener('toggle', () => {
+  if ($('catalog').open && !state.catalog && !state.error) loadCatalog();
+});
+if ($('catalog').open) loadCatalog();
