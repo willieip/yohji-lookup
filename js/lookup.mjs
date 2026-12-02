@@ -332,3 +332,18 @@ export function getSeasonCandidates(chartCells, seasonCode) {
   }
   return [...found].sort((a, b) => Number(b.slice(0, 4)) - Number(a.slice(0, 4)));
 }
+
+// Keep both sides of the approximate sizing crossover and the December 2016
+// Japanese care-symbol change; these clues cannot assign a release date.
+export function compareCareTagSeasons(dates, { size, symbols } = {}) {
+  return dates.filter(date => {
+    const match = /^(\d{4}) (S\/S|A\/W)$/.exec(date);
+    if (!match) return false;
+    const order = Number(match[1]) * 2 + Number(match[2] === 'A/W');
+    if (size === 'letter' && order > 2000 * 2) return false;
+    if (size === 'number' && order < 1999 * 2 + 1) return false;
+    if (symbols === 'legacy' && order > 2016 * 2 + 1) return false;
+    if (symbols === 'modern' && order < 2016 * 2 + 1) return false;
+    return true;
+  });
+}

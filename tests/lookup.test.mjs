@@ -309,3 +309,14 @@ test('season candidates follow the chart, retaining repeated dates and shared le
   assert.deepEqual(getSeasonCandidates(cells, 'A'), []);
   assert.deepEqual(getSeasonCandidates(cells, null), []);
 });
+
+test('care tag clues narrow chart dates without assigning one', async () => {
+  const { compareCareTagSeasons: compare, getSeasonCandidates } = await import('../js/lookup.mjs');
+  const t = ['2007 S/S', '2000 A/W', '1994 S/S'];
+  assert.deepEqual(compare(t, { size: 'number', symbols: 'legacy' }), ['2007 S/S', '2000 A/W']);
+  assert.deepEqual(compare(t, { size: 'letter' }), ['1994 S/S']);
+  assert.deepEqual(compare(t, { symbols: 'modern' }), []);
+  assert.deepEqual(compare(['2016 A/W'], { symbols: 'modern' }), ['2016 A/W']);
+  assert.deepEqual(compare(['2016 A/W'], { symbols: 'legacy' }), ['2016 A/W']);
+  assert.deepEqual(getSeasonCandidates(['L – 2025 A/W'], 'L'), ['2025 A/W']);
+});

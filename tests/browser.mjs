@@ -50,6 +50,14 @@ try {
   assert.deepEqual(await page.locator('#clue-content dt').allTextContents(), ['Line · Y', 'Category · B', 'Pattern number', 'Fabric code']);
   assert.deepEqual(await page.locator('#clue-content dd').allTextContents(), ['Y’s', 'Blouse / Shirt', '15', '208']);
   assert.equal(catalogRequests, 0, 'Season clues do not request the catalog');
+  await page.locator('#care-tag > summary').click();
+  await page.locator('#tag-size').selectOption('number');
+  await page.locator('#tag-symbols').selectOption('legacy');
+  assert.equal(await page.locator('#care-tag-result').innerText(), 'Consistent with your tag clues: 2007 S/S · 2000 A/W. Not a confirmed date.');
+  assert.match(await page.locator('#season-clue').innerText(), /1994/);
+  await page.locator('#tag-symbols').selectOption('modern');
+  assert.match(await page.locator('#care-tag-result').innerText(), /None of the listed chart dates/);
+  assert.equal(catalogRequests, 0, 'Care-tag clues do not request the catalog');
   await page.locator('#code-input').fill('FD-J05-102');
   await page.locator('#code-input').press('Enter');
   assert.equal(await page.locator('#garment-sources').getAttribute('open'), null);

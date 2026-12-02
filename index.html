@@ -7,7 +7,7 @@
   <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with optional garment references.">
   <title>Yohji Serial Lookup</title>
   <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./js/app.mjs?v=breakdown-20261202"></script>
+  <script type="module" src="./js/app.mjs?v=care-20261202"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lookup</a>
@@ -40,8 +40,20 @@
         <section class="code-clues" id="code-clues" aria-labelledby="breakdown-title" hidden>
           <h3 id="breakdown-title" class="small">Style code breakdown</h3>
           <div id="clue-content"></div>
-          <p class="small muted" id="fabric-note">The fabric code does not identify the fiber content.</p>
+          <p class="small muted" id="fabric-note">Read the printed composition and size separately from the fabric code.</p>
         </section>
+        <details class="code-clues" id="care-tag" hidden>
+          <summary>Compare with the care tag</summary>
+          <p class="small muted">Use what’s printed on the physical tag, not a number inferred from the serial.</p>
+          <p class="small"><label for="tag-size">Printed size</label><br>
+            <select id="tag-size"><option value="">Not checked</option><option value="letter">Letter (S, M, L)</option><option value="number">Number (1, 2, 3)</option></select>
+          </p>
+          <p class="small"><label for="tag-symbols">Japanese care symbols</label><br>
+            <select id="tag-symbols"><option value="">Not checked</option><option value="legacy">Older Japanese symbols</option><option value="modern">Newer international symbols</option></select>
+          </p>
+          <p class="small" id="care-tag-result" role="status" hidden></p>
+          <p class="small muted"><a href="https://suigenerisconsignment.com/pages/decoding-reading-a-yohji-yamamoto-care-fabric-tag" target="_blank" rel="noopener noreferrer">Sui Generis care-tag guide</a> · <a href="https://www.caa.go.jp/policies/policy/representation/household_goods/pdf/laundry_symbols_161111_0002.pdf" target="_blank" rel="noopener noreferrer">Compare old and new symbols</a></p>
+        </details>
         <details class="code-clues" id="garment-sources" hidden>
           <summary>Check garment sources</summary>
           <p class="small" id="source-kicker"></p>
@@ -73,7 +85,7 @@
     Y – Y's<br/>
     M – Y's for men <br/>
 <hr style="border: none; border-top: 1px solid #eee; margin: 2em 0;"/>
-<strong>Season / Year</strong><br/><p class="small muted">Original reference chart; these dates are unverified clues, not confirmed item dates. Season letters repeat across years and lines.</p>
+<strong>Season / Year</strong><br/><p class="small muted">Compare with the <a href="https://suigenerisconsignment.com/pages/decoding-reading-a-yohji-yamamoto-care-fabric-tag" target="_blank" rel="noopener noreferrer">Sui Generis season chart</a>. These dates are clues only: the same letter can appear in different years or lines.</p>
 <table id="season-reference" style="width:100%; font-size: 0.95em; border-collapse: collapse;">
 <tbody>
 <tr><td>S – 1992 A/W</td><td>O – 1993 S/S</td></tr>
@@ -109,6 +121,7 @@
 <tr><td>V, E – 2022 A/W</td><td>S – 2023 S/S</td></tr>
 <tr><td>J – 2023 A/W</td><td>S – 2024 S/S</td></tr>
 <tr><td>O – 2024 A/W</td><td>P – 2025 S/S</td></tr>
+<tr><td>L – 2025 A/W</td><td></td></tr>
 </tbody>
 </table>
 <hr style="border: none; border-top: 1px solid #eee; margin: 2em 0;"/>

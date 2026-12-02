@@ -28,6 +28,10 @@ Three-letter inputs such as `HCC` show label clues only. The result shows the da
 
 Multiple records sharing a code remain visible. Saved lookups store only normalized codes in the current browser; they are decoded again when reopened. The catalog is checked only when you open a source panel. `?code=HA-P30-900` is a shareable lookup URL.
 
+## Compare a care tag
+
+Use **Compare with the care tag** to see which chart candidates are consistent with the printed size format or Japanese care symbols. The [Sui Generis guide](https://suigenerisconsignment.com/pages/decoding-reading-a-yohji-yamamoto-care-fabric-tag) offers approximate sizing clues, and Japan changed its [care-label symbols in December 2016](https://www.caa.go.jp/en/policy/future/project/project_006). Neither proves the release date. Don't derive a garment's size from the three-digit fabric group or variant suffix alone.
+
 ## Scan a printed label
 
 Tap **Scan serial** and photograph the full printed code. A single detected code opens its model automatically. If several codes are read, choose one; isolated numbers are not enough to identify a model. OCR runs in the browser and does not upload the photograph. The OCR engine and language data download when first needed.

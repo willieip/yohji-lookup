@@ -1,5 +1,5 @@
 import { archiveRecords, findArchiveLeads } from './archive.mjs';
-import { normalizeCode, findMatches, getCodeHints, decodeModel, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus, getSeasonCandidates } from './lookup.mjs?v=season-20261202';
+import { normalizeCode, findMatches, getCodeHints, decodeModel, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus, getSeasonCandidates, compareCareTagSeasons } from './lookup.mjs?v=care-20261202';
 import { setupCodeScanner } from './scan.mjs?v=scan-20261202';
 
 const $ = (id) => document.getElementById(id);
@@ -146,6 +146,7 @@ function renderClues(parsed) {
     [`Category · ${category}`, hints.itemType || 'Not mapped'],
     ...(model ? [['Pattern number', model.modelNumber]] : []),
     ...(model?.materialCode ? [['Fabric code', model.materialCode]] : []),
+    ...(parsed.suffix.length ? [['Variant suffix', parsed.suffix.join('-')]] : []),
   ];
   for (const [label, value] of fields) {
     const group = element('div');
@@ -186,6 +187,20 @@ function renderSeasonClue(parsed) {
   }
 }
 
+function renderCareTagResult() {
+  const result = $('care-tag-result');
+  const size = $('tag-size').value;
+  const symbols = $('tag-symbols').value;
+  result.hidden = !size && !symbols;
+  if (result.hidden || !state.parsed) return;
+  const { seasonCode } = getCodeHints(state.parsed);
+  const dates = getSeasonCandidates(seasonChartCells, seasonCode);
+  const consistent = compareCareTagSeasons(dates, { size, symbols });
+  result.textContent = consistent.length
+    ? `Consistent with your tag clues: ${consistent.join(' · ')}. Not a confirmed date.`
+    : 'None of the listed chart dates fit these clues. The chart is incomplete; other releases remain possible.';
+}
+
 function renderResult() {
   const parsed = state.parsed;
   if (!parsed) { $('results').hidden = true; return; }
@@ -199,6 +214,11 @@ function renderResult() {
     : 'Three letters can suggest a line and garment type. Add the two model digits to get the model number.';
   $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Label clues only.';
   renderSeasonClue(parsed);
+  $('care-tag').hidden = !model;
+  $('care-tag').open = false;
+  $('tag-size').value = '';
+  $('tag-symbols').value = '';
+  renderCareTagResult();
   renderClues(parsed);
   renderSearchLinks(parsed);
   $('garment-sources').open = false;
@@ -390,6 +410,8 @@ async function loadCatalog() {
 }
 
 setupCodeScanner({ button: $('scan-code'), photo: $('label-photo'), input: $('code-input'), status: $('scan-status'), choices: $('scan-choices'), onDetected: submitCode });
+$('tag-size').addEventListener('change', renderCareTagResult);
+$('tag-symbols').addEventListener('change', renderCareTagResult);
 $('lookup-form').addEventListener('submit', (event) => { event.preventDefault(); submitCode($('code-input').value); });
 $('code-input').addEventListener('input', () => { $('code-error').hidden = true; $('code-input').removeAttribute('aria-invalid'); });
 $('clear-history').addEventListener('click', () => renderHistory(clearHistory(storage)));
