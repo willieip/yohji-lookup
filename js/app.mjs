@@ -1,5 +1,5 @@
 import { archiveRecords, findArchiveLeads } from './archive.mjs';
-import { normalizeCode, findMatches, getCodeHints, decodeModel, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus } from './lookup.mjs';
+import { normalizeCode, findMatches, getCodeHints, decodeModel, buildSearchLinks, readHistory, saveHistory, clearHistory, vintageStatus } from './lookup.mjs?v=model-20261202';
 import { setupCodeScanner } from './scan.mjs';
 
 const $ = (id) => document.getElementById(id);
