@@ -93,7 +93,7 @@ summary:hover, a:hover { text-decoration: underline; text-underline-offset: 3px;
 .care-tag-fields { display: flex; flex-wrap: wrap; gap: .75rem; }
 .care-tag-fields label { display: grid; gap: .25rem; flex: 1 1 14rem; min-width: 0; }
 .care-tag-fields select { width: 100%; }
-#care-tag-result:empty, #prefix-season:empty { margin: 0; }
+#care-tag-result:empty { margin: 0; }
 .clue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .clue-grid dt { color: #666; }
 .clue-grid dd { margin: 0; }

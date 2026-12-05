@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f8f8f8">
   <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with matching garment references.">
   <title>Yohji Serial Lookup</title>
-  <link rel="stylesheet" href="./styles.css?v=serial-search">
-  <script type="module" src="./js/app.mjs?v=serial-search"></script>
+  <link rel="stylesheet" href="./styles.css?v=inline-label">
+  <script type="module" src="./js/app.mjs?v=inline-label"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lookup</a>
@@ -31,23 +31,23 @@
       <section class="result" id="results" aria-labelledby="result-title" hidden>
         <div class="model-panel">
           <h2 id="result-title" tabindex="-1"></h2>
-          <div id="prefix-clues" hidden>
-            <dl class="clue-grid">
-              <div><dt>Line</dt><dd id="prefix-line"></dd></div>
-              <div><dt>Category</dt><dd id="prefix-category"></dd></div>
-            </dl>
-            <p class="small muted" id="prefix-season"></p>
-          </div>
         </div>
         <a id="google-search" target="_blank" rel="noopener noreferrer" hidden></a>
+        <section class="result-section" aria-labelledby="breakdown-title">
+          <h3 id="breakdown-title">Style code breakdown</h3>
+          <dl class="clue-grid" id="clue-content"></dl>
+          <p class="small muted" id="fabric-note" hidden>Read the printed composition and size separately from the fabric code.</p>
+        </section>
         <section class="result-section" id="garment-sources" aria-label="Matching garments" hidden>
           <p class="small muted" id="source-status" role="status"></p>
           <div class="result-grid" id="result-grid"></div>
           <div id="result-actions"></div>
         </section>
-        <section class="result-section" id="care-tag" aria-labelledby="season-title" hidden>
+        <section class="result-section" aria-labelledby="season-title">
           <h3 id="season-title">Season clues</h3>
-          <div class="care-tag-fields">
+          <p class="small" id="season-clue"></p>
+          <p class="small muted" id="season-note"></p>
+          <div class="care-tag-fields" id="care-tag" hidden>
             <label for="tag-size">Printed size
               <select id="tag-size"><option value="">Not checked</option><option value="letter">Letter (S, M, L)</option><option value="number">Number (1, 2, 3)</option></select>
             </label>
@@ -56,7 +56,6 @@
             </label>
           </div>
           <p class="small" id="care-tag-result" role="status"></p>
-          <p class="small muted" id="season-note" hidden></p>
         </section>
       </section>
       <hr>

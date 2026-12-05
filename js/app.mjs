@@ -125,22 +125,42 @@ function updateAddress(code, push = true) {
   }
 }
 
-function renderPrefixClues(parsed) {
-  const { brand, itemType, seasonCode } = getCodeHints(parsed);
+function renderClues(parsed, model, { brand, itemType, seasonCode }) {
+  const [line, , category] = parsed.prefix;
+  const fields = [
+    [`Line · ${line}`, brand || 'Not mapped'],
+    [`Category · ${category}`, itemType || 'Not mapped'],
+    ...(model ? [['Pattern number', model.modelNumber]] : []),
+    ...(model?.materialCode ? [['Fabric code', model.materialCode]] : []),
+    ...(parsed.suffix.length ? [['Variant suffix', parsed.suffix.join('-')]] : []),
+  ];
+  $('clue-content').replaceChildren(...fields.map(([label, value]) => {
+    const group = element('div');
+    group.append(element('dt', '', label), element('dd', '', value));
+    return group;
+  }));
+  $('fabric-note').hidden = !model?.materialCode;
+
   const dates = getSeasonCandidates(seasonChartCells, seasonCode);
-  $('prefix-line').textContent = brand || 'Not mapped';
-  $('prefix-category').textContent = itemType || 'Not mapped';
-  $('prefix-season').textContent = dates.length ? `Season clues for ${seasonCode} · ${dates.join(' · ')}` : '';
+  $('season-clue').textContent = dates.length
+    ? `Chart candidates for ${seasonCode} · ${dates.join(' · ')}`
+    : `The reference chart has no dates for ${seasonCode}.`;
+  const note = $('season-note');
+  note.replaceChildren('Season letters can recur across collections.');
+  if (parsed.prefix.startsWith('YT')) {
+    note.append(' Y’s also used YT in ',
+      externalLink('https://www.yohjiyamamoto.co.jp/collection/ys/resort-2021-ys/', '', 'Resort 2021'),
+      ' and ',
+      externalLink('https://www.yohjiyamamoto.co.jp/collection/ys/resort-2025/', '', 'Resort 2025'), '.');
+  }
 }
 
 function renderCareTagResult() {
   const result = $('care-tag-result');
-  const note = $('season-note');
   const size = $('tag-size').value;
   const symbols = $('tag-symbols').value;
   result.textContent = '';
-  note.hidden = (!size && !symbols) || !state.parsed;
-  if (note.hidden) return;
+  if ((!size && !symbols) || !state.parsed) return;
 
   const { seasonCode } = getCodeHints(state.parsed);
   const dates = getSeasonCandidates(seasonChartCells, seasonCode);
@@ -153,13 +173,6 @@ function renderCareTagResult() {
     ? `Chart candidates for ${seasonCode} · ${consistent.join(' · ')}`
     : `No chart dates for ${seasonCode} fit these clues.`;
   result.textContent = [sizeClue, candidates].filter(Boolean).join(' ');
-  note.replaceChildren('Season letters can recur across collections.');
-  if (state.parsed.prefix.startsWith('YT')) {
-    note.append(' Y’s also used YT in ',
-      externalLink('https://www.yohjiyamamoto.co.jp/collection/ys/resort-2021-ys/', '', 'Resort 2021'),
-      ' and ',
-      externalLink('https://www.yohjiyamamoto.co.jp/collection/ys/resort-2025/', '', 'Resort 2025'), '.');
-  }
 }
 
 function renderResult() {
@@ -169,8 +182,7 @@ function renderResult() {
   $('results').hidden = false;
   $('result-title').textContent = model ? model.modelKey : 'Add the model digits.';
   $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Label clues only.';
-  $('prefix-clues').hidden = Boolean(model);
-  if (!model) renderPrefixClues(parsed);
+  renderClues(parsed, model, getCodeHints(parsed));
 
   const googleLink = $('google-search');
   const googleURL = buildGoogleCodeSearch(parsed);
