@@ -1,20 +1,17 @@
 # Yohji Lookup
 
-Read the model number directly from a Yohji Yamamoto label. The optional garment catalog provides sources and photographs, but it is not required for decoding.
+Search a Yohji Yamamoto label code to decode its model number and see any matching garment records.
 
-This is an independent reference project. It is not affiliated with Yohji Yamamoto. The original two-column design, large sans-serif headings, gray background, black Lookup button, History, and Reference Chart are retained. The full Reference Chart is visible on page load and can be linked directly with `#reference-chart`. The new garment database opens in the right column.
-
-![Yohji Lookup showing a recorded garment, photograph, full product code, and official source.](docs/preview.png)
+This independent reference project has no affiliation with Yohji Yamamoto. The Reference Chart is available below the lookup.
 
 ## What the lookup does
 
 1. Normalizes the complete label code, including case, common Unicode dashes, compact core codes, and any supplied suffixes.
-2. Shows the scoped model number first (`FD-J05-102` → `FD-J05`), followed by the line, garment category, pattern number, fabric code, and season-letter clues. You can also enter the model key alone, with or without its hyphen. No catalog is requested for this step. Open **Check garment sources** to check the complete base product code separately.
+2. Shows the scoped model number first (`FD-J05-102` → `FD-J05`), with the line, garment category, pattern number, fabric code, and season-letter clues available under **Label details**. You can also enter the model key alone, with or without its hyphen. Full product codes automatically check the garment records.
 3. Shows the garment name, photograph when available, recorded product numbers, original source, and last observation date.
 4. Keeps product-code matches, exact recorded suffixes, and unconfirmed variants distinct.
-5. Offers exact-code web, image, official-store, retailer, and Japanese resale searches if more research is needed.
 
-Three-letter inputs such as `HCC` show label clues only. The result shows the dated entries for the season letter in the Reference Chart (for example, T lists 2007 S/S, 2000 A/W, and 1994 S/S). These are dating clues, not a season assignment or proof of age; exact sources still take a separate check.
+Three-letter inputs such as `HCC` show label clues only. The result shows the dated entries for the season letter in the Reference Chart (for example, T lists 2007 S/S, 2000 A/W, and 1994 S/S). Use these dates as clues when comparing the label with a source listing.
 
 | Input | Behavior |
 | --- | --- |
@@ -24,9 +21,9 @@ Three-letter inputs such as `HCC` show label clues only. The result shows the da
 | `HCC` | Possible line/category clues; no garment identification. |
 | `FD-J05-102`, even without a listing | Jacket, model 05 (`FD-J05`), material code `102`; no exact garment record or verified date. |
 | `FD-J05` or `FDJ05` | Same model number, with no material or exact garment inferred. |
-| Catalog fails to load | Model decoding still works; the source check shows “Catalog unavailable” with retry. |
+| Catalog fails to load | Model decoding still works; the source check shows “Garment records could not be checked” with retry. |
 
-Multiple records sharing a code remain visible. Saved lookups store only normalized codes in the current browser; they are decoded again when reopened. The catalog is checked only when you open a source panel. `?code=HA-P30-900` is a shareable lookup URL.
+Multiple records sharing a code remain visible. Saved lookups store only normalized codes in the current browser; they are decoded again when reopened. `?code=HA-P30-900` is a shareable lookup URL.
 
 ## Compare a care tag
 
@@ -120,7 +117,7 @@ node --test tests/lookup.test.mjs
 python3 -m unittest discover -s tests -p 'test_import_catalog.py' -v
 ```
 
-Browser tests check real catalog loading, exact/base/variant/absent queries, input validation, saved history, filters, pagination, mobile overflow, deep links, and failed-load recovery:
+Browser tests check real catalog loading, exact/base/variant/absent queries, input validation, saved history, mobile overflow, deep links, and failed-load recovery:
 
 ```bash
 npm ci
@@ -135,7 +132,7 @@ The browser test starts and stops a local preview server. Set `TEST_BASE_URL` to
 | File | Purpose |
 | --- | --- |
 | `index.html`, `styles.css` | Responsive lookup, record gallery, and source explanation. |
-| `js/app.mjs` | Accessible rendering, loading/retry, filters, URL state, and history controls. |
+| `js/app.mjs` | Accessible rendering, loading/retry, URL state, and history controls. |
 | `js/lookup.mjs` | Pure normalization, match boundaries, source-search links, and validated local history. |
 | `data/catalog.json` | Attributed product records and source coverage metadata. |
 | `scripts/import-catalog.py` | Refreshes the index from the public official feed. |

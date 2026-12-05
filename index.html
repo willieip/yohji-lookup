@@ -4,26 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f8f8">
-  <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with optional garment references.">
+  <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with matching garment references.">
   <title>Yohji Serial Lookup</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./js/app.mjs?v=care-20261202"></script>
+  <link rel="stylesheet" href="./styles.css?v=unified-lookup">
+  <script type="module" src="./js/app.mjs?v=unified-lookup"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lookup</a>
-  <div class="original-layout">
-    <main id="main" class="column">
+  <div class="lookup-layout">
+    <main id="main">
       <h1>Yohji Yamamoto Serial&nbsp;Lookup</h1>
       <form id="lookup-form" novalidate>
         <label class="sr-only" for="code-input">Product code</label>
         <div class="lookup-field">
-          <input id="code-input" name="code" type="text" placeholder="Enter serial (e.g., FD-J05-102)" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-help code-error">
-          <button id="lookup-button" type="submit">Lookup</button>
-          <button id="scan-code" class="button-secondary" type="button" aria-describedby="scan-help">Scan serial</button>
+          <input id="code-input" name="code" type="search" placeholder="Serial or model number" maxlength="48" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-error">
+          <button id="lookup-button" type="submit">Search</button>
+          <button id="scan-code" class="button-secondary" type="button">Scan serial</button>
           <input id="label-photo" type="file" accept="image/*" capture="environment" hidden>
         </div>
-        <p class="small muted" id="code-help">Enter a label code or model number. No catalog match needed.</p>
-        <p class="small muted" id="scan-help">For a scan, frame the full printed serial in good light.</p>
         <p class="small muted" id="scan-status" role="status"></p>
         <div class="example-row" id="scan-choices"></div>
         <p class="input-error" id="code-error" role="alert" hidden></p>
@@ -35,44 +33,40 @@
         <p class="small" id="result-kicker"></p>
         <h2 id="result-title" tabindex="-1"></h2>
         <p class="small muted" id="result-description"></p>
-        <p class="small" id="season-clue" hidden></p>
-        <p class="small muted" id="season-note" hidden></p>
-        <section class="code-clues" id="code-clues" aria-labelledby="breakdown-title" hidden>
-          <h3 id="breakdown-title" class="small">Style code breakdown</h3>
-          <div id="clue-content"></div>
-          <p class="small muted" id="fabric-note">Read the printed composition and size separately from the fabric code.</p>
-        </section>
-        <details class="code-clues" id="care-tag" hidden>
-          <summary>Compare with the care tag</summary>
-          <p class="small muted">Use what’s printed on the physical tag, not a number inferred from the serial.</p>
-          <p class="small"><label for="tag-size">Printed size</label><br>
-            <select id="tag-size"><option value="">Not checked</option><option value="letter">Letter (S, M, L)</option><option value="number">Number (1, 2, 3)</option></select>
-          </p>
-          <p class="small"><label for="tag-symbols">Japanese care symbols</label><br>
-            <select id="tag-symbols"><option value="">Not checked</option><option value="legacy">Older Japanese symbols</option><option value="modern">Newer international symbols</option></select>
-          </p>
-          <p class="small" id="care-tag-result" role="status" hidden></p>
-          <p class="small muted"><a href="https://suigenerisconsignment.com/pages/decoding-reading-a-yohji-yamamoto-care-fabric-tag" target="_blank" rel="noopener noreferrer">Sui Generis care-tag guide</a> · <a href="https://www.caa.go.jp/policies/policy/representation/household_goods/pdf/laundry_symbols_161111_0002.pdf" target="_blank" rel="noopener noreferrer">Compare old and new symbols</a></p>
-        </details>
-        <details class="code-clues" id="garment-sources" hidden>
-          <summary>Check garment sources</summary>
-          <p class="small" id="source-kicker"></p>
-          <h3 id="source-title"></h3>
-          <p class="small muted" id="source-description" role="status"></p>
+        <section class="code-clues" id="garment-sources" aria-label="Matching garments" hidden>
+          <p class="small muted" id="source-status" role="status"></p>
           <div class="result-grid" id="result-grid"></div>
           <div id="result-actions"></div>
-          <div class="continue-search" id="continue-search" hidden>
-            <h3>Continue the search</h3><p class="small muted">These links search your code. They are not confirmed matches.</p>
-            <div class="search-links" id="search-links"></div>
-          </div>
+        </section>
+        <details class="code-clues" id="label-details">
+          <summary>Label details</summary>
+          <p class="small" id="season-clue" hidden></p>
+          <p class="small muted" id="season-note" hidden></p>
+          <section class="code-clues" id="code-clues" aria-labelledby="breakdown-title" hidden>
+            <h3 id="breakdown-title" class="small">Style code breakdown</h3>
+            <div id="clue-content"></div>
+            <p class="small muted" id="fabric-note">Read the printed composition and size separately from the fabric code.</p>
+          </section>
+          <details class="code-clues" id="care-tag" hidden>
+            <summary>Compare with the care tag</summary>
+            <p class="small muted">Use what’s printed on the physical tag, not a number inferred from the serial.</p>
+            <p class="small"><label for="tag-size">Printed size</label><br>
+              <select id="tag-size"><option value="">Not checked</option><option value="letter">Letter (S, M, L)</option><option value="number">Number (1, 2, 3)</option></select>
+            </p>
+            <p class="small"><label for="tag-symbols">Japanese care symbols</label><br>
+              <select id="tag-symbols"><option value="">Not checked</option><option value="legacy">Older Japanese symbols</option><option value="modern">Newer international symbols</option></select>
+            </p>
+            <p class="small" id="care-tag-result" role="status" hidden></p>
+            <p class="small muted"><a href="https://suigenerisconsignment.com/pages/decoding-reading-a-yohji-yamamoto-care-fabric-tag" target="_blank" rel="noopener noreferrer">Sui Generis care-tag guide</a> · <a href="https://www.caa.go.jp/policies/policy/representation/household_goods/pdf/laundry_symbols_161111_0002.pdf" target="_blank" rel="noopener noreferrer">Compare old and new symbols</a></p>
+          </details>
         </details>
       </section>
       <hr>
       <div class="history-heading"><strong>History</strong><button class="text-button" id="clear-history" type="button" hidden>Clear</button></div>
       <div id="history-section" hidden><div id="history-list"></div></div>
     </main>
-    <aside class="column">
-      <details class="reference-chart" id="reference-chart" aria-labelledby="reference-title" open>
+    <aside>
+      <details class="reference-chart" id="reference-chart" aria-labelledby="reference-title">
 
 <summary class="reference-title" id="reference-title">Reference Chart</summary>
 <div style="margin-top: 1em;">
@@ -85,8 +79,8 @@
     Y – Y's<br/>
     M – Y's for men <br/>
 <hr style="border: none; border-top: 1px solid #eee; margin: 2em 0;"/>
-<strong>Season / Year</strong><br/><p class="small muted">Compare with the <a href="https://suigenerisconsignment.com/pages/decoding-reading-a-yohji-yamamoto-care-fabric-tag" target="_blank" rel="noopener noreferrer">Sui Generis season chart</a>. These dates are clues only: the same letter can appear in different years or lines.</p>
-<table id="season-reference" style="width:100%; font-size: 0.95em; border-collapse: collapse;">
+<strong>Season / Year</strong><br/>
+<table id="season-reference">
 <tbody>
 <tr><td>S – 1992 A/W</td><td>O – 1993 S/S</td></tr>
 <tr><td>P – 1993 A/W</td><td>T – 1994 S/S</td></tr>
@@ -149,36 +143,8 @@
 </div>
 
       </details>
-      <details class="catalog-section" id="catalog">
-        <summary id="catalog-title">Garment database</summary>
-        <p class="small muted" id="catalog-total">Loading…</p>
-        <div class="catalog-toolbar">
-          <div class="catalog-filter"><label for="catalog-filter">Filter by name or code</label><input id="catalog-filter" type="search" placeholder="Try a product name or code" autocomplete="off" disabled></div>
-          <div class="brand-filter"><label for="brand-filter">Brand line</label><select id="brand-filter" disabled><option value="">All brand lines</option></select></div>
-        </div>
-        <div class="catalog-state" id="catalog-state" role="status">Loading the catalog…</div>
-        <div class="catalog-grid" id="catalog-grid"></div>
-        <div class="pagination" id="pagination" hidden>
-          <p class="small muted" id="page-label" role="status" aria-live="polite"></p>
-          <div><button id="previous-page" type="button">← Previous</button><button id="next-page" type="button">Next →</button></div>
-        </div>
-      </details>
-      <details class="about-section" id="about">
-        <summary>About the database</summary>
-        <dl class="source-facts">
-          <div><dt>Source</dt><dd><a href="https://theshopyohjiyamamoto.com/" target="_blank" rel="noopener noreferrer">THE SHOP YOHJI YAMAMOTO ↗</a></dd></div>
-          <div><dt>Coverage</dt><dd id="coverage-text">Official shop product records; historical coverage varies.</dd></div>
-          <div><dt>Last import</dt><dd id="catalog-updated">Loading…</dd></div>
-        </dl>
-        <p>This is a snapshot of the official shop’s public product records. It is not a complete historical archive: older collections, removed listings, and items sold only elsewhere can be missing.</p>
-        <p>A product code match shares the complete base code. An exact recorded code also matches the suffix you entered. If only the base matches, the result is labeled “Variant unconfirmed.”</p>
-        <p>Search engines can find separate retailer, resale, and collector listings that are not in this database. Use the source searches if a code is missing here.</p>
-        <p>Refreshes keep previously imported records when they disappear from the live feed. Observation dates are not garment production dates. Open the original listing for current details and availability.</p>
-        <p class="small muted">Independent reference project. Not affiliated with Yohji Yamamoto. Product names and photographs belong to their respective owners.</p>
-        <a href="https://github.com/willieip/yohji-lookup" target="_blank" rel="noopener noreferrer">View project on GitHub</a>
-      </details>
     </aside>
   </div>
-  <noscript><p>Enable JavaScript to search the garment database, or visit <a href="https://theshopyohjiyamamoto.com/">the official shop</a>.</p></noscript>
+  <noscript><p>Enable JavaScript to look up a label code, or visit <a href="https://theshopyohjiyamamoto.com/">the official shop</a>.</p></noscript>
 </body>
 </html>
