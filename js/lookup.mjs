@@ -206,6 +206,11 @@ function googleURL(query, images = false) {
   return url.href;
 }
 
+export function buildGoogleCodeSearch(parsed) {
+  if (!parsed?.valid || parsed.kind === "prefix") return null;
+  return googleURL(`"${parsed.normalized}" "Yohji Yamamoto"`);
+}
+
 /** External searches are search shortcuts, not evidence of an item match. */
 export function buildSearchLinks(parsed) {
   if (!parsed?.valid || parsed.kind !== "product") return [];
@@ -215,7 +220,7 @@ export function buildSearchLinks(parsed) {
     {
       label: "Search the web",
       description: "Look for listings containing the full quoted code.",
-      url: googleURL(query),
+      url: buildGoogleCodeSearch(parsed),
     },
     {
       label: "Search images",
@@ -333,15 +338,15 @@ export function getSeasonCandidates(chartCells, seasonCode) {
   return [...found].sort((a, b) => Number(b.slice(0, 4)) - Number(a.slice(0, 4)));
 }
 
-// Keep both sides of the approximate sizing crossover and the December 2016
-// Japanese care-symbol change; these clues cannot assign a release date.
+// Apply Playful's before/after sizing cutoffs and keep both sides of the
+// December 2016 Japanese care-symbol change as possible for 2016 A/W.
 export function compareCareTagSeasons(dates, { size, symbols } = {}) {
   return dates.filter(date => {
     const match = /^(\d{4}) (S\/S|A\/W)$/.exec(date);
     if (!match) return false;
     const order = Number(match[1]) * 2 + Number(match[2] === 'A/W');
-    if (size === 'letter' && order > 2000 * 2) return false;
-    if (size === 'number' && order < 1999 * 2 + 1) return false;
+    if (size === 'letter' && order >= 1999 * 2 + 1) return false;
+    if (size === 'number' && order <= 2000 * 2) return false;
     if (symbols === 'legacy' && order > 2016 * 2 + 1) return false;
     if (symbols === 'modern' && order < 2016 * 2 + 1) return false;
     return true;

@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f8f8f8">
   <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with matching garment references.">
   <title>Yohji Serial Lookup</title>
-  <link rel="stylesheet" href="./styles.css?v=unified-lookup">
-  <script type="module" src="./js/app.mjs?v=unified-lookup"></script>
+  <link rel="stylesheet" href="./styles.css?v=serial-search">
+  <script type="module" src="./js/app.mjs?v=serial-search"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lookup</a>
@@ -29,37 +29,35 @@
       <div class="example-row" id="examples" hidden><span class="small muted">Try:</span><div id="example-buttons"></div></div>
       <p class="sr-only" id="result-status" role="status" aria-live="polite" aria-atomic="true"></p>
       <section class="result" id="results" aria-labelledby="result-title" hidden>
-        <p><strong>Entered code:</strong> <span id="query-code"></span></p>
-        <p class="small" id="result-kicker"></p>
-        <h2 id="result-title" tabindex="-1"></h2>
-        <p class="small muted" id="result-description"></p>
-        <section class="code-clues" id="garment-sources" aria-label="Matching garments" hidden>
+        <div class="model-panel">
+          <h2 id="result-title" tabindex="-1"></h2>
+          <div id="prefix-clues" hidden>
+            <dl class="clue-grid">
+              <div><dt>Line</dt><dd id="prefix-line"></dd></div>
+              <div><dt>Category</dt><dd id="prefix-category"></dd></div>
+            </dl>
+            <p class="small muted" id="prefix-season"></p>
+          </div>
+        </div>
+        <a id="google-search" target="_blank" rel="noopener noreferrer" hidden></a>
+        <section class="result-section" id="garment-sources" aria-label="Matching garments" hidden>
           <p class="small muted" id="source-status" role="status"></p>
           <div class="result-grid" id="result-grid"></div>
           <div id="result-actions"></div>
         </section>
-        <details class="code-clues" id="label-details">
-          <summary>Label details</summary>
-          <p class="small" id="season-clue" hidden></p>
-          <p class="small muted" id="season-note" hidden></p>
-          <section class="code-clues" id="code-clues" aria-labelledby="breakdown-title" hidden>
-            <h3 id="breakdown-title" class="small">Style code breakdown</h3>
-            <div id="clue-content"></div>
-            <p class="small muted" id="fabric-note">Read the printed composition and size separately from the fabric code.</p>
-          </section>
-          <details class="code-clues" id="care-tag" hidden>
-            <summary>Compare with the care tag</summary>
-            <p class="small muted">Use what’s printed on the physical tag, not a number inferred from the serial.</p>
-            <p class="small"><label for="tag-size">Printed size</label><br>
+        <section class="result-section" id="care-tag" aria-labelledby="season-title" hidden>
+          <h3 id="season-title">Season clues</h3>
+          <div class="care-tag-fields">
+            <label for="tag-size">Printed size
               <select id="tag-size"><option value="">Not checked</option><option value="letter">Letter (S, M, L)</option><option value="number">Number (1, 2, 3)</option></select>
-            </p>
-            <p class="small"><label for="tag-symbols">Japanese care symbols</label><br>
+            </label>
+            <label for="tag-symbols">Care symbols
               <select id="tag-symbols"><option value="">Not checked</option><option value="legacy">Older Japanese symbols</option><option value="modern">Newer international symbols</option></select>
-            </p>
-            <p class="small" id="care-tag-result" role="status" hidden></p>
-            <p class="small muted"><a href="https://suigenerisconsignment.com/pages/decoding-reading-a-yohji-yamamoto-care-fabric-tag" target="_blank" rel="noopener noreferrer">Sui Generis care-tag guide</a> · <a href="https://www.caa.go.jp/policies/policy/representation/household_goods/pdf/laundry_symbols_161111_0002.pdf" target="_blank" rel="noopener noreferrer">Compare old and new symbols</a></p>
-          </details>
-        </details>
+            </label>
+          </div>
+          <p class="small" id="care-tag-result" role="status"></p>
+          <p class="small muted" id="season-note" hidden></p>
+        </section>
       </section>
       <hr>
       <div class="history-heading"><strong>History</strong><button class="text-button" id="clear-history" type="button" hidden>Clear</button></div>
@@ -130,6 +128,7 @@
     T – Top<br/>
     E – Shoes<br/>
 <p class="reference-note"><strong>Note:</strong> Codes such as C are reused across multiple seasons. Confirm a garment against a source listing or collection evidence. The lookup shows these dates as clues, not as a confirmed season or vintage status.</p>
+<p class="small"><a href="https://enblog.playful-dc.com/2021/05/10/how-to-find-out-the-season-of-yohji-yamamoto/" target="_blank" rel="noopener noreferrer">Playful’s guide to size notation</a> · <a href="https://www.caa.go.jp/policies/policy/representation/household_goods/pdf/laundry_symbols_161111_0002.pdf" target="_blank" rel="noopener noreferrer">Compare old and new care symbols</a></p>
 <hr>
 <h3 id="runway-reference-title">Runway / Collection Archives</h3>
 <p class="small">Some official shop pages connect a product code to a collection and look number. Use that documented reference to find the look in a runway gallery.</p>

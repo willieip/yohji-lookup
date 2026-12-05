@@ -315,6 +315,10 @@ test('care tag clues narrow chart dates without assigning one', async () => {
   const t = ['2007 S/S', '2000 A/W', '1994 S/S'];
   assert.deepEqual(compare(t, { size: 'number', symbols: 'legacy' }), ['2007 S/S', '2000 A/W']);
   assert.deepEqual(compare(t, { size: 'letter' }), ['1994 S/S']);
+  const crossover = ['2000 A/W', '2000 S/S', '1999 A/W', '1999 S/S'];
+  assert.deepEqual(compare(crossover, { size: 'letter' }), ['1999 S/S']);
+  assert.deepEqual(compare(crossover, { size: 'number' }), ['2000 A/W']);
+  assert.deepEqual(compare(crossover), crossover);
   assert.deepEqual(compare(t, { symbols: 'modern' }), []);
   assert.deepEqual(compare(['2016 A/W'], { symbols: 'modern' }), ['2016 A/W']);
   assert.deepEqual(compare(['2016 A/W'], { symbols: 'legacy' }), ['2016 A/W']);

@@ -1,5 +1,8 @@
 import { archiveRecords } from './archive.mjs';
-import { normalizeCode, findMatches, getCodeHints, decodeModel, readHistory, saveHistory, clearHistory, vintageStatus, getSeasonCandidates, compareCareTagSeasons } from './lookup.mjs?v=care-20261202';
+import {
+  normalizeCode, findMatches, getCodeHints, decodeModel, buildGoogleCodeSearch,
+  readHistory, saveHistory, clearHistory, vintageStatus, getSeasonCandidates, compareCareTagSeasons,
+} from './lookup.mjs?v=serial-search';
 import { setupCodeScanner } from './scan.mjs?v=scan-20261202';
 
 const $ = (id) => document.getElementById(id);
@@ -122,40 +125,36 @@ function updateAddress(code, push = true) {
   }
 }
 
-function renderClues(parsed) {
-  const hints = getCodeHints(parsed);
-  const grid = element('dl', 'clue-grid');
-  const model = decodeModel(parsed);
-  const [line, , category] = parsed.prefix;
-  const fields = [
-    [`Line · ${line}`, hints.brand || 'Not mapped'],
-    [`Category · ${category}`, hints.itemType || 'Not mapped'],
-    ...(model ? [['Pattern number', model.modelNumber]] : []),
-    ...(model?.materialCode ? [['Fabric code', model.materialCode]] : []),
-    ...(parsed.suffix.length ? [['Variant suffix', parsed.suffix.join('-')]] : []),
-  ];
-  for (const [label, value] of fields) {
-    const group = element('div');
-    group.append(element('dt', '', label), element('dd', '', value));
-    grid.append(group);
-  }
-  $('clue-content').replaceChildren(grid);
-  $('code-clues').hidden = false;
-  $('fabric-note').hidden = !model?.materialCode;
+function renderPrefixClues(parsed) {
+  const { brand, itemType, seasonCode } = getCodeHints(parsed);
+  const dates = getSeasonCandidates(seasonChartCells, seasonCode);
+  $('prefix-line').textContent = brand || 'Not mapped';
+  $('prefix-category').textContent = itemType || 'Not mapped';
+  $('prefix-season').textContent = dates.length ? `Season clues for ${seasonCode} · ${dates.join(' · ')}` : '';
 }
 
-function renderSeasonClue(parsed) {
-  const { seasonCode } = getCodeHints(parsed);
-  const dates = getSeasonCandidates(seasonChartCells, seasonCode);
-  const clue = $('season-clue');
+function renderCareTagResult() {
+  const result = $('care-tag-result');
   const note = $('season-note');
-  clue.hidden = !seasonCode;
-  note.hidden = !seasonCode;
-  if (!seasonCode) return;
-  clue.replaceChildren(element('strong', '', `Season letter ${seasonCode}: `),
-    dates.length ? dates.join(' · ') : 'not listed in the reference chart');
-  note.replaceChildren('Reference chart clues only. The letter is reused.');
-  if (parsed.prefix.startsWith('YT')) {
+  const size = $('tag-size').value;
+  const symbols = $('tag-symbols').value;
+  result.textContent = '';
+  note.hidden = (!size && !symbols) || !state.parsed;
+  if (note.hidden) return;
+
+  const { seasonCode } = getCodeHints(state.parsed);
+  const dates = getSeasonCandidates(seasonChartCells, seasonCode);
+  const consistent = compareCareTagSeasons(dates, { size, symbols });
+  const sizeClue = {
+    letter: 'Letter sizes point to before 1999 A/W.',
+    number: 'Number sizes point to after 2000 S/S.',
+  }[size];
+  const candidates = consistent.length
+    ? `Chart candidates for ${seasonCode} · ${consistent.join(' · ')}`
+    : `No chart dates for ${seasonCode} fit these clues.`;
+  result.textContent = [sizeClue, candidates].filter(Boolean).join(' ');
+  note.replaceChildren('Season letters can recur across collections.');
+  if (state.parsed.prefix.startsWith('YT')) {
     note.append(' Y’s also used YT in ',
       externalLink('https://www.yohjiyamamoto.co.jp/collection/ys/resort-2021-ys/', '', 'Resort 2021'),
       ' and ',
@@ -163,40 +162,27 @@ function renderSeasonClue(parsed) {
   }
 }
 
-function renderCareTagResult() {
-  const result = $('care-tag-result');
-  const size = $('tag-size').value;
-  const symbols = $('tag-symbols').value;
-  result.hidden = !size && !symbols;
-  if (result.hidden || !state.parsed) return;
-  const { seasonCode } = getCodeHints(state.parsed);
-  const dates = getSeasonCandidates(seasonChartCells, seasonCode);
-  const consistent = compareCareTagSeasons(dates, { size, symbols });
-  result.textContent = consistent.length
-    ? `Consistent with your tag clues: ${consistent.join(' · ')}. Not a confirmed date.`
-    : 'None of the listed chart dates fit these clues. The chart is incomplete; other releases remain possible.';
-}
-
 function renderResult() {
   const parsed = state.parsed;
   if (!parsed) { $('results').hidden = true; return; }
   const model = decodeModel(parsed);
   $('results').hidden = false;
-  $('query-code').textContent = parsed.normalized;
-  $('result-kicker').textContent = model ? 'Model number' : 'Label clues only';
   $('result-title').textContent = model ? model.modelKey : 'Add the model digits.';
-  $('result-description').textContent = model
-    ? ''
-    : 'Three letters can suggest a line and garment type. Add the two model digits to get the model number.';
   $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Label clues only.';
-  $('label-details').open = !model;
-  renderSeasonClue(parsed);
+  $('prefix-clues').hidden = Boolean(model);
+  if (!model) renderPrefixClues(parsed);
+
+  const googleLink = $('google-search');
+  const googleURL = buildGoogleCodeSearch(parsed);
+  googleLink.hidden = !googleURL;
+  if (googleURL) {
+    googleLink.href = googleURL;
+    googleLink.textContent = parsed.kind === 'product' ? 'Search serial on Google' : 'Search model on Google';
+  }
   $('care-tag').hidden = !model;
-  $('care-tag').open = false;
   $('tag-size').value = '';
   $('tag-symbols').value = '';
   renderCareTagResult();
-  renderClues(parsed);
   renderSourceResult();
   if (parsed.kind === 'product' && !state.records && !state.error) loadCatalog();
 }

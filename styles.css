@@ -70,11 +70,10 @@ summary:hover, a:hover { text-decoration: underline; text-underline-offset: 3px;
 #history-list { display: grid; gap: 4px; margin-top: 8px; justify-items: start; }
 .history-button { font-weight: 600; text-decoration: none; text-align: left; overflow-wrap: anywhere; }
 .history-button:hover { text-decoration: underline; }
-.result { margin-top: 1em; padding: 1em; background: white; border: 1px solid #ddd; border-radius: 8px; width: 100%; }
-#result-description:empty { display: none; }
-#result-kicker { font-weight: 600; margin-top: 8px; }
-#result-title { outline: none; overflow-wrap: anywhere; }
-#query-code { overflow-wrap: anywhere; }
+.result { margin-top: 1em; }
+.model-panel { padding: 1em; background: white; border: 1px solid #ddd; border-radius: 8px; }
+#result-title { margin: 0; outline: none; overflow-wrap: anywhere; }
+#google-search { display: inline-block; margin-top: .75rem; }
 .result-grid { display: grid; gap: 20px; margin: 20px 0; }
 .result-card { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(0, 1.1fr); gap: 18px; border-top: 1px solid #eee; padding-top: 20px; }
 .result-card:first-child { border-top: none; padding-top: 0; }
@@ -90,7 +89,11 @@ summary:hover, a:hover { text-decoration: underline; text-underline-offset: 3px;
 .record-source { color: #666; }
 .record-variants { margin-top: 12px; }
 .variant-list { padding-left: 20px; overflow-wrap: anywhere; max-height: 180px; overflow-y: auto; }
-.code-clues { border-top: 1px solid #eee; padding-top: 16px; margin-top: 18px; }
+.result-section { border-top: 1px solid #ddd; padding-top: 12px; margin-top: 18px; }
+.care-tag-fields { display: flex; flex-wrap: wrap; gap: .75rem; }
+.care-tag-fields label { display: grid; gap: .25rem; flex: 1 1 14rem; min-width: 0; }
+.care-tag-fields select { width: 100%; }
+#care-tag-result:empty, #prefix-season:empty { margin: 0; }
 .clue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .clue-grid dt { color: #666; }
 .clue-grid dd { margin: 0; }
