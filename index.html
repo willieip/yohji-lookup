@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f8f8f8">
   <meta name="description" content="Get the model number directly from a Yohji Yamamoto label code, with matching garment references.">
   <title>Yohji Serial Lookup</title>
-  <link rel="stylesheet" href="./styles.css?v=inline-label">
-  <script type="module" src="./js/app.mjs?v=inline-label"></script>
+  <link rel="stylesheet" href="./styles.css?v=season-estimates">
+  <script type="module" src="./js/app.mjs?v=season-estimates"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to lookup</a>
@@ -35,7 +35,7 @@
         <a id="google-search" target="_blank" rel="noopener noreferrer" hidden></a>
         <section class="result-section" aria-labelledby="breakdown-title">
           <h3 id="breakdown-title">Style code breakdown</h3>
-          <dl class="clue-grid" id="clue-content"></dl>
+          <dl class="breakdown-grid" id="breakdown-fields"></dl>
           <p class="small muted" id="fabric-note" hidden>Read the printed composition and size separately from the fabric code.</p>
         </section>
         <section class="result-section" id="garment-sources" aria-label="Matching garments" hidden>
@@ -44,8 +44,8 @@
           <div id="result-actions"></div>
         </section>
         <section class="result-section" aria-labelledby="season-title">
-          <h3 id="season-title">Season clues</h3>
-          <p class="small" id="season-clue"></p>
+          <h3 id="season-title">Season estimates</h3>
+          <p class="small" id="season-estimate"></p>
           <p class="small muted" id="season-note"></p>
           <div class="care-tag-fields" id="care-tag" hidden>
             <label for="tag-size">Printed size
@@ -126,7 +126,7 @@
     K – Knit<br/>
     T – Top<br/>
     E – Shoes<br/>
-<p class="reference-note"><strong>Note:</strong> Codes such as C are reused across multiple seasons. Confirm a garment against a source listing or collection evidence. The lookup shows these dates as clues, not as a confirmed season or vintage status.</p>
+<p class="reference-note">Some letters appear in multiple seasons. Use the original listing or collection records to verify a garment’s season.</p>
 <p class="small"><a href="https://enblog.playful-dc.com/2021/05/10/how-to-find-out-the-season-of-yohji-yamamoto/" target="_blank" rel="noopener noreferrer">Playful’s guide to size notation</a> · <a href="https://www.caa.go.jp/policies/policy/representation/household_goods/pdf/laundry_symbols_161111_0002.pdf" target="_blank" rel="noopener noreferrer">Compare old and new care symbols</a></p>
 <hr>
 <h3 id="runway-reference-title">Runway / Collection Archives</h3>

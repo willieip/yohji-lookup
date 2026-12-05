@@ -325,7 +325,7 @@ export function clearHistory(storage) {
   return [];
 }
 
-// The on-page chart is the source of these clues. They are not dating evidence.
+// Return possible seasons from the reference chart.
 export function getSeasonCandidates(chartCells, seasonCode) {
   if (!/^[A-Z]$/.test(seasonCode ?? "")) return [];
   const found = new Set();

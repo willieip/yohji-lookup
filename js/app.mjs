@@ -125,7 +125,7 @@ function updateAddress(code, push = true) {
   }
 }
 
-function renderClues(parsed, model, { brand, itemType, seasonCode }) {
+function renderBreakdown(parsed, model, { brand, itemType, seasonCode }) {
   const [line, , category] = parsed.prefix;
   const fields = [
     [`Line · ${line}`, brand || 'Not mapped'],
@@ -134,7 +134,7 @@ function renderClues(parsed, model, { brand, itemType, seasonCode }) {
     ...(model?.materialCode ? [['Fabric code', model.materialCode]] : []),
     ...(parsed.suffix.length ? [['Variant suffix', parsed.suffix.join('-')]] : []),
   ];
-  $('clue-content').replaceChildren(...fields.map(([label, value]) => {
+  $('breakdown-fields').replaceChildren(...fields.map(([label, value]) => {
     const group = element('div');
     group.append(element('dt', '', label), element('dd', '', value));
     return group;
@@ -142,8 +142,8 @@ function renderClues(parsed, model, { brand, itemType, seasonCode }) {
   $('fabric-note').hidden = !model?.materialCode;
 
   const dates = getSeasonCandidates(seasonChartCells, seasonCode);
-  $('season-clue').textContent = dates.length
-    ? `Chart candidates for ${seasonCode} · ${dates.join(' · ')}`
+  $('season-estimate').textContent = dates.length
+    ? `Possible seasons for ${seasonCode} · ${dates.join(' · ')}`
     : `The reference chart has no dates for ${seasonCode}.`;
   const note = $('season-note');
   note.replaceChildren('Season letters can recur across collections.');
@@ -165,14 +165,14 @@ function renderCareTagResult() {
   const { seasonCode } = getCodeHints(state.parsed);
   const dates = getSeasonCandidates(seasonChartCells, seasonCode);
   const consistent = compareCareTagSeasons(dates, { size, symbols });
-  const sizeClue = {
+  const sizeEstimate = {
     letter: 'Letter sizes point to before 1999 A/W.',
     number: 'Number sizes point to after 2000 S/S.',
   }[size];
   const candidates = consistent.length
-    ? `Chart candidates for ${seasonCode} · ${consistent.join(' · ')}`
-    : `No chart dates for ${seasonCode} fit these clues.`;
-  result.textContent = [sizeClue, candidates].filter(Boolean).join(' ');
+    ? `Possible seasons for ${seasonCode} · ${consistent.join(' · ')}`
+    : `No chart dates for ${seasonCode} match the selected tag details.`;
+  result.textContent = [sizeEstimate, candidates].filter(Boolean).join(' ');
 }
 
 function renderResult() {
@@ -181,8 +181,8 @@ function renderResult() {
   const model = decodeModel(parsed);
   $('results').hidden = false;
   $('result-title').textContent = model ? model.modelKey : 'Add the model digits.';
-  $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Label clues only.';
-  renderClues(parsed, model, getCodeHints(parsed));
+  $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Partial label code.';
+  renderBreakdown(parsed, model, getCodeHints(parsed));
 
   const googleLink = $('google-search');
   const googleURL = buildGoogleCodeSearch(parsed);

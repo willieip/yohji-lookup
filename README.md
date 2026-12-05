@@ -12,14 +12,14 @@ This independent reference project has no affiliation with Yohji Yamamoto. The R
 4. Keeps product-code matches, exact recorded suffixes, and unconfirmed variants distinct.
 5. Offers a Google search for the complete serial you entered, including any suffix. A model-only search uses the model number.
 
-Three-letter inputs such as `HCC` show line, category, and season clues.
+Three-letter inputs such as `HCC` show the line, category, and possible seasons.
 
 | Input | Behavior |
 | --- | --- |
 | `HA-P30-900` | Product-code match for the official Y-3 KURO TRACK PANTS record. |
 | `HA-P30-900-1-01` | Exact recorded code, if that literal product number is in the source record. |
 | `HA-P30-900-99-99` | Related base product, with the requested suffix explicitly unconfirmed. |
-| `HCC` | Possible line/category clues; no garment identification. |
+| `HCC` | Line, category, and possible seasons. |
 | `FD-J05-102`, even without a listing | Model `FD-J05` and a Google search for `FD-J05-102`. |
 | `FD-J05` or `FDJ05` | Same model number, with no material or exact garment inferred. |
 | Catalog fails to load | Model decoding still works; the source check shows “Garment records could not be checked” with retry. |
@@ -28,7 +28,7 @@ Multiple records sharing a code remain visible. Saved lookups store only normali
 
 ## Compare a care tag
 
-In **Season clues**, choose the size format printed on the garment’s tag. A letter size keeps chart candidates before 1999 A/W, and a number size keeps candidates after 2000 S/S. [Playful’s guide to size notation](https://enblog.playful-dc.com/2021/05/10/how-to-find-out-the-season-of-yohji-yamamoto/)
+In **Season estimates**, choose the size format printed on the garment’s tag. A letter size keeps chart candidates before 1999 A/W, and a number size keeps candidates after 2000 S/S. [Playful’s guide to size notation](https://enblog.playful-dc.com/2021/05/10/how-to-find-out-the-season-of-yohji-yamamoto/)
 
 The Japanese care symbols on the tag can further narrow the candidates. Japan changed its care-label symbols in December 2016. [Consumer Affairs Agency guidance](https://www.caa.go.jp/en/policy/future/project/project_006)
 
