@@ -180,7 +180,7 @@ function renderResult() {
   if (!parsed) { $('results').hidden = true; return; }
   const model = decodeModel(parsed);
   $('results').hidden = false;
-  $('result-title').textContent = model ? model.modelKey : 'Add the model digits.';
+  $('result-title').textContent = model ? parsed.normalized : 'Add the model digits.';
   $('result-status').textContent = model ? `Model number: ${model.modelKey}` : 'Partial label code.';
   renderBreakdown(parsed, model, getCodeHints(parsed));
 

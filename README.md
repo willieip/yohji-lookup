@@ -7,7 +7,7 @@ This independent reference project has no affiliation with Yohji Yamamoto. The R
 ## What the lookup does
 
 1. Normalizes the complete label code, including case, common Unicode dashes, compact core codes, and any supplied suffixes.
-2. Shows the model number (`FD-J05-102` → `FD-J05`) and the decoded line, category, pattern number, fabric code, and variant suffix when present. You can also enter the model number by itself, with or without its hyphen. Full product codes automatically check the garment records.
+2. Shows the full serial in the result heading, including any variant suffix. The breakdown shows the model number (`FD-J05` for `FD-J05-102`), line, category, pattern number, fabric code, and variant suffix when present. You can also enter the model number by itself, with or without its hyphen. Full product codes automatically check the garment records.
 3. Shows the garment name, photograph when available, recorded product numbers, original source, and last observation date.
 4. Keeps product-code matches, exact recorded suffixes, and unconfirmed variants distinct.
 5. Offers a Google search for the complete serial you entered, including any suffix. A model-only search uses the model number.

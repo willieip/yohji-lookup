@@ -45,7 +45,7 @@ try {
   assert.equal(await page.locator('#google-search').innerText(), 'Search model on Google');
   await page.locator('#code-input').fill('YT-B15-208');
   await page.locator('#code-input').press('Enter');
-  assert.equal(await page.locator('#result-title').innerText(), 'YT-B15');
+  assert.equal(await page.locator('#result-title').innerText(), 'YT-B15-208');
   assert.deepEqual(await page.locator('#breakdown-fields dd').allInnerTexts(), ['Y’s', 'Blouse / Shirt', '15', '208']);
   assert.equal(await page.locator('#season-estimate').innerText(), 'Possible seasons for T · 2007 S/S · 2000 A/W · 1994 S/S');
   assert.match(await page.locator('#season-note').innerText(), /Resort 2021 and Resort 2025/);
@@ -58,7 +58,7 @@ try {
   assert.equal(catalogRequests, 1, 'Full serials share one catalog request');
   await page.locator('#code-input').fill('HC-C23-100');
   await page.locator('#code-input').press('Enter');
-  assert.equal(await page.locator('.model-panel').innerText(), 'HC-C23');
+  assert.equal(await page.locator('.model-panel').innerText(), 'HC-C23-100');
   assert.equal(await page.getByRole('heading', { name: 'Style code breakdown' }).isVisible(), true);
   assert.deepEqual(await page.locator('#breakdown-fields dd').allInnerTexts(), ['Yohji Yamamoto POUR HOMME', 'Coat', '23', '100']);
   assert.equal(await page.locator('#fabric-note').isVisible(), true);
@@ -84,6 +84,7 @@ try {
     await page.locator('#code-input').press('Enter');
   }
   await lookup(exactCode.toLowerCase().replaceAll('-', '–'));
+  assert.equal(await page.locator('#result-title').innerText(), exactCode);
   assert.equal(await page.locator('#code-input').inputValue(), exactCode);
   assert.equal(await page.locator('.match-badge').first().textContent(), 'Exact recorded code');
   assert.match(await page.locator('.result-card').first().innerText(), new RegExp(fixture.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
@@ -99,10 +100,10 @@ try {
   assert.equal(await page.locator('.match-badge').first().textContent(), 'Product code match');
   await lookup('ZZ-Z99-999');
   assert.equal(await page.locator('#garment-sources').isVisible(), false);
-  assert.equal(await page.locator('#result-title').innerText(), 'ZZ-Z99');
+  assert.equal(await page.locator('#result-title').innerText(), 'ZZ-Z99-999');
   await lookup('FD-J05-102');
   assert.equal(await page.locator('#garment-sources').isVisible(), false);
-  assert.equal(await page.locator('#result-title').innerText(), 'FD-J05');
+  assert.equal(await page.locator('#result-title').innerText(), 'FD-J05-102');
   assert.equal(await page.locator('.result-card').count(), 0);
   await lookup('FD-J05-200-1');
   assert.match(await page.locator('#result-grid').innerText(), /runway archive.*Look 11/s);
@@ -116,7 +117,7 @@ try {
   assert.equal(await page.locator('#garment-sources').isVisible(), false);
   assert.deepEqual(await page.locator('#breakdown-fields dd').allInnerTexts(), ['Yohji Yamamoto Femme', 'Jacket', '05']);
   await lookup('GK-J05-102');
-  assert.equal(await page.locator('#result-title').innerText(), 'GK-J05');
+  assert.equal(await page.locator('#result-title').innerText(), 'GK-J05-102');
   await lookup('HCC');
   assert.equal(await page.locator('#result-title').innerText(), 'Add the model digits.');
   assert.equal(await page.locator('.result-card').count(), 0);
@@ -132,7 +133,7 @@ try {
   const mobile = await context.newPage();
   await mobile.setViewportSize({ width: 390, height: 844 });
   await mobile.goto(`${base}/?code=${encodeURIComponent(exactCode)}`);
-  assert.match(await mobile.locator('#result-title').innerText(), /^[A-Z]{2}-[A-Z]\d{2}$/);
+  assert.equal(await mobile.locator('#result-title').innerText(), exactCode);
   await mobile.locator('.match-badge').filter({ hasText: 'Exact recorded code' }).first().waitFor();
   assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'No mobile horizontal overflow.');
   await mobile.screenshot({ path: new URL('mobile.png', artifacts).pathname, fullPage: true });
@@ -158,14 +159,14 @@ try {
   const pixels = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jQioAAAAASUVORK5CYII=', 'base64');
   const upload = name => photo.setInputFiles({ name, mimeType: 'image/png', buffer: pixels });
   await upload('one.png');
-  await scanPage.getByRole('heading', { name: 'FD-J05', exact: true }).waitFor();
+  await scanPage.getByRole('heading', { name: 'FD-J05-102', exact: true }).waitFor();
   assert.equal(await scanPage.locator('#code-input').inputValue(), 'FD-J05-102');
   assert.equal(new URL(scanPage.url()).searchParams.get('code'), 'FD-J05-102');
   await upload('two.png');
   await scanPage.locator('#scan-choices button').last().waitFor();
   assert.equal(await scanPage.locator('#code-input').inputValue(), 'FD-J05-102');
   await scanPage.locator('#scan-choices').getByRole('button', { name: 'GK-J05-102' }).click();
-  await scanPage.getByRole('heading', { name: 'GK-J05', exact: true }).waitFor();
+  await scanPage.getByRole('heading', { name: 'GK-J05-102', exact: true }).waitFor();
   assert.equal(new URL(scanPage.url()).searchParams.get('code'), 'GK-J05-102');
   await scanContext.close();
 
@@ -185,14 +186,13 @@ try {
   await offline.route('**/data/catalog.json', (route) => block ? route.abort() : route.continue());
   const offlinePage = await offline.newPage();
   await offlinePage.goto(`${base}/?code=${encodeURIComponent(exactCode)}`);
-  const expectedModel = exactCode.split('-').slice(0, 2).join('-');
-  assert.equal(await offlinePage.locator('#result-title').innerText(), expectedModel);
+  assert.equal(await offlinePage.locator('#result-title').innerText(), exactCode);
   await offlinePage.getByText('Garment records could not be checked.').waitFor();
-  assert.equal(await offlinePage.locator('#result-title').innerText(), expectedModel);
+  assert.equal(await offlinePage.locator('#result-title').innerText(), exactCode);
   block = false;
   await offlinePage.getByRole('button', { name: 'Retry garment search', exact: true }).click();
   await offlinePage.locator('.match-badge').filter({ hasText: 'Exact recorded code' }).first().waitFor();
-  assert.equal(await offlinePage.locator('#result-title').innerText(), expectedModel);
+  assert.equal(await offlinePage.locator('#result-title').innerText(), exactCode);
   assert.deepEqual(pageErrors, []);
   console.log(`Browser checks passed: ${catalog.records.length} source records; exact, base, variant, absent, partial, invalid, history, single search field, mobile, and failed-load recovery.`);
 } finally {
